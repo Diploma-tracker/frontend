@@ -5,7 +5,6 @@ import {
 } from '@/modules/forms';
 import { FormPreview } from '@/shared/components/json-forms';
 import { useTranslation } from '@/shared/utils/i18n';
-import { FloppyDiskIcon } from '@phosphor-icons/react';
 import { reatomComponent } from '@reatom/react';
 
 import { Badge } from '@repo/ui-kit/components/common/data-display/badge';
@@ -19,7 +18,6 @@ import {
   filteredFormsAtom,
   formSearchAtom,
   openFormDraft,
-  saveFormDraft,
   selectedFormIdAtom,
 } from '../models/form-drafts';
 
@@ -61,19 +59,6 @@ const FormDraftEditor = reatomComponent(function FormDraftEditor({
     </Button>
   );
   const modeTabs = <FormModeTabs mode={mode} />;
-  const saveButton = (
-    <Button
-      type="button"
-      size="sm"
-      onClick={() => {
-        saveFormDraft();
-        setActiveTab('forms', 'search');
-      }}
-    >
-      <FloppyDiskIcon />
-      {t('design.actions.save')}
-    </Button>
-  );
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -81,9 +66,8 @@ const FormDraftEditor = reatomComponent(function FormDraftEditor({
         {mode === 'preview' ? (
           <>
             <div className="mb-6 flex items-center justify-end gap-3">
-              {modeTabs}
-              {saveButton}
               {backButton}
+              {modeTabs}
             </div>
 
             <FormBuilderPreview classNames="mx-auto w-full lg:w-1/2 md:w-3/4" />
@@ -92,9 +76,8 @@ const FormDraftEditor = reatomComponent(function FormDraftEditor({
           <FormBuilder
             actions={
               <>
-                {modeTabs}
-                {saveButton}
                 {backButton}
+                {modeTabs}
               </>
             }
           />

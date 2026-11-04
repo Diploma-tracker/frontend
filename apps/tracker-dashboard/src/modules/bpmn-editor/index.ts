@@ -1,8 +1,12 @@
-export { BpmnActionBar } from './features/bpmn-action-bar';
+export {
+  BpmnContextActions,
+  BpmnHistoryActions,
+  BpmnSearch,
+} from './features/bpmn-actions';
 export { BpmnCanvas } from './features/bpmn-canvas';
 export { BpmnCommandPalette } from './features/bpmn-command-palette';
+export { BpmnErrorAlert } from './features/bpmn-error-alert';
 export { FormField as BpmnFormField } from './features/inspector/form-field';
-export { BpmnEditorInner } from './features/bpmn-editor-inner';
 export { BpmnKeyboard } from './features/bpmn-keyboard';
 export { BpmnProperties, BpmnPropertiesPill } from './features/bpmn-properties';
 export { BpmnToolBar } from './features/bpmn-tool-bar';

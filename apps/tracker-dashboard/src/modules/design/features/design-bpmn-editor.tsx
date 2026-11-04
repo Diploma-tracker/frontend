@@ -1,40 +1,26 @@
-import type { ReactNode } from 'react';
-
-import { useTranslation } from '@/shared/utils/i18n';
-import { reatomComponent } from '@reatom/react';
-
 import {
-  Alert,
-  AlertDescription,
-} from '@repo/ui-kit/components/common/floating/alert';
-import { cn } from '@repo/ui-kit/lib/utils';
-
-import {
+  BpmnCanvas,
+  BpmnCommandPalette,
+  BpmnErrorAlert,
+  BpmnKeyboard,
+  BpmnProperties,
+  BpmnPropertiesPill,
+  BpmnToolBar,
   isActiveAtom,
   isPropertiesOpenAtom,
-  lastErrorAtom,
-} from '../models/editor-model';
-import { BpmnActionBar } from './bpmn-action-bar';
-import { BpmnCanvas } from './bpmn-canvas';
-import { BpmnCommandPalette } from './bpmn-command-palette';
-import { BpmnKeyboard } from './bpmn-keyboard';
-import { BpmnProperties, BpmnPropertiesPill } from './bpmn-properties';
-import { BpmnToolBar } from './bpmn-tool-bar';
+} from '@/modules/bpmn-editor';
+import { reatomComponent } from '@reatom/react';
 
-const INNER_PADDING = '1rem';
+import { cn } from '@repo/ui-kit/lib/utils';
 
-interface BpmnEditorInnerProps {
-  actionBarCenter?: ReactNode;
-  actionBarRight?: ReactNode;
-}
+import { INNER_PADDING } from './design-layout';
 
-export const BpmnEditorInner = reatomComponent(function BpmnEditorInner({
-  actionBarCenter,
-  actionBarRight,
-}: BpmnEditorInnerProps) {
+/**
+ * The BPMN canvas area of the design page. Kept mounted across tabs so the
+ * diagram session survives switching between design views.
+ */
+export const DesignBpmnEditor = reatomComponent(function DesignBpmnEditor() {
   const isActive = isActiveAtom();
-  const { t } = useTranslation();
-  const error = lastErrorAtom();
   const isPropertiesOpen = isPropertiesOpenAtom();
 
   return (
@@ -57,13 +43,6 @@ export const BpmnEditorInner = reatomComponent(function BpmnEditorInner({
           width: `calc(100% - ${INNER_PADDING} * 2)`,
         }}
       >
-        <div className="pointer-events-auto absolute left-1/2 w-full max-w-200 -translate-x-1/2">
-          <BpmnActionBar
-            centerContent={actionBarCenter}
-            rightActions={actionBarRight}
-          />
-        </div>
-
         <div className="pointer-events-auto absolute top-1/2 hidden max-h-8/12 w-16 -translate-y-1/2 md:block">
           <BpmnToolBar />
         </div>
@@ -90,14 +69,7 @@ export const BpmnEditorInner = reatomComponent(function BpmnEditorInner({
         />
       </div>
 
-      {error && (
-        <Alert
-          className="absolute right-4 bottom-4 left-4 z-50"
-          variant="destructive"
-        >
-          <AlertDescription>{t(error)}</AlertDescription>
-        </Alert>
-      )}
+      <BpmnErrorAlert />
 
       {isActive && <BpmnCommandPalette />}
     </div>

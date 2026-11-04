@@ -18,7 +18,7 @@ const ZOOM_STEP = 1.2;
 /**
  * Translation keys the editor can surface as a toast. Declared with `k()` so
  * the i18n audit sees them in use; `lastErrorAtom` holds the key (never a raw
- * sentence) and the alert renders it through `t()` in `bpmn-editor.tsx`.
+ * sentence) and `BpmnErrorAlert` renders it through `t()`.
  * Library error details are narrowed to one of these keys at the call site
  * and kept for the console only.
  */

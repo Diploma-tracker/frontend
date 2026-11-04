@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-
 import { useTranslation } from '@/shared/utils/i18n';
 import {
   ArrowUUpLeftIcon,
@@ -21,7 +19,6 @@ import {
   TooltipTrigger,
 } from '@repo/ui-kit/components/common/floating/tooltip';
 import { InlineInput } from '@repo/ui-kit/components/common/form/inline-input';
-import { Card } from '@repo/ui-kit/components/common/layout/card';
 import { Separator } from '@repo/ui-kit/components/common/layout/separator';
 
 import {
@@ -33,11 +30,11 @@ import {
   redo,
   renameSelected,
   selectedElementAtom,
+  setCommandPaletteOpen,
   undo,
   zoomIn,
   zoomOut,
 } from '../models/editor-model';
-import { setCommandPaletteOpen } from '../models/editor-model';
 
 interface ActionProps {
   labelKey: string;
@@ -108,83 +105,70 @@ const Action = ({
 };
 
 /** Swaps between the general viewport actions and the selection actions. */
-const ContextActions = reatomComponent(function ContextActions() {
-  const { t } = useTranslation();
-  const selected = selectedElementAtom();
+export const BpmnContextActions = reatomComponent(
+  function BpmnContextActions() {
+    const { t } = useTranslation();
+    const selected = selectedElementAtom();
 
-  if (!selected) {
+    if (!selected) {
+      return (
+        <>
+          <Action
+            labelKey="bpmnEditor.toolbar.zoomOut"
+            onClick={() => zoomOut()}
+          >
+            <MagnifyingGlassMinusIcon className="size-4" />
+          </Action>
+          <Action labelKey="bpmnEditor.toolbar.zoomIn" onClick={() => zoomIn()}>
+            <MagnifyingGlassPlusIcon className="size-4" />
+          </Action>
+          <Action
+            labelKey="bpmnEditor.toolbar.fit"
+            onClick={() => fitViewport()}
+          >
+            <ArrowsOutIcon className="size-4" />
+          </Action>
+        </>
+      );
+    }
+
     return (
       <>
-        <Action labelKey="bpmnEditor.toolbar.zoomOut" onClick={() => zoomOut()}>
-          <MagnifyingGlassMinusIcon className="size-4" />
+        <InlineInput
+          className="w-min max-w-48 text-sm"
+          value={selected.name}
+          placeholder={t('bpmnEditor.menu.untitled')}
+          onValueChange={renameSelected}
+        />
+
+        <Separator orientation="vertical" className="max-h-5" />
+
+        <Action
+          labelKey="bpmnEditor.menu.duplicate"
+          onClick={() => duplicateSelected()}
+        >
+          <CopyIcon className="size-4" />
         </Action>
-        <Action labelKey="bpmnEditor.toolbar.zoomIn" onClick={() => zoomIn()}>
-          <MagnifyingGlassPlusIcon className="size-4" />
-        </Action>
-        <Action labelKey="bpmnEditor.toolbar.fit" onClick={() => fitViewport()}>
-          <ArrowsOutIcon className="size-4" />
+        <Action
+          labelKey="bpmnEditor.menu.delete"
+          destructive
+          onClick={() => deleteSelected()}
+        >
+          <TrashIcon className="size-4" />
         </Action>
       </>
     );
-  }
+  },
+);
 
-  return (
-    <>
-      <InlineInput
-        className="w-min max-w-48 text-sm"
-        value={selected.name}
-        placeholder={t('bpmnEditor.menu.untitled')}
-        onValueChange={renameSelected}
-      />
+/** Undo and redo controls for the shared design top bar. */
+export const BpmnHistoryActions = reatomComponent(
+  function BpmnHistoryActions() {
+    const canUndo = canUndoAtom();
+    const canRedo = canRedoAtom();
 
-      <Separator orientation="vertical" className="max-h-5" />
-
-      <Action
-        labelKey="bpmnEditor.menu.duplicate"
-        onClick={() => duplicateSelected()}
-      >
-        <CopyIcon className="size-4" />
-      </Action>
-      <Action
-        labelKey="bpmnEditor.menu.delete"
-        destructive
-        onClick={() => deleteSelected()}
-      >
-        <TrashIcon className="size-4" />
-      </Action>
-    </>
-  );
-});
-
-interface BpmnActionBarProps {
-  centerContent?: ReactNode;
-  rightActions?: ReactNode;
-}
-
-/**
- * Single-row top action bar. Three fixed zones so the bar never reflows:
- * history on the left, context-aware actions in the middle, global actions on
- * the right. The centre swaps between viewport controls and the actions for the
- * current selection.
- */
-export const BpmnActionBar = reatomComponent(function BpmnActionBar({
-  centerContent,
-  rightActions,
-}: BpmnActionBarProps) {
-  const canUndo = canUndoAtom();
-  const canRedo = canRedoAtom();
-
-  return (
-    <Card
-      className={
-        centerContent
-          ? 'grid h-12 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 px-2 py-1 shadow-lg'
-          : 'flex h-12 flex-row flex-nowrap items-center justify-between gap-1 px-2 py-1 shadow-lg'
-      }
-    >
-      <div
-        className={`min-w-0 items-center gap-1 ${centerContent ? 'invisible md:visible md:flex' : 'flex'}`}
-      >
+    return (
+      <>
         <Action
           labelKey="bpmnEditor.topbar.undo"
           disabled={!canUndo}
@@ -199,30 +183,7 @@ export const BpmnActionBar = reatomComponent(function BpmnActionBar({
         >
           <ArrowUUpRightIcon className="size-4" />
         </Action>
-        <Separator orientation="vertical" className="mx-1 max-h-5 shrink-0" />
-        <ContextActions />
-      </div>
-
-      {centerContent && (
-        <div className="flex min-w-0 items-center justify-center gap-1">
-          <Separator
-            orientation="vertical"
-            className="mx-1 hidden max-h-5 shrink-0 md:block"
-          />
-          {centerContent}
-          <Separator
-            orientation="vertical"
-            className="mx-1 hidden max-h-5 shrink-0 md:block"
-          />
-        </div>
-      )}
-
-      <div
-        className={`flex shrink-0 items-center gap-1 ${centerContent ? 'justify-self-end' : ''}`}
-      >
-        <BpmnSearch />
-        {rightActions}
-      </div>
-    </Card>
-  );
-});
+      </>
+    );
+  },
+);
