@@ -32,6 +32,7 @@ import {
   serializeStageAttributes,
   serializeStageOrder,
 } from './definitions/stage-definitions';
+import { bpmnReadOnlyAtom } from './editor-state';
 import type { EditorToolName, PaletteElement } from './element-types';
 
 /** BPMN types that only make sense as a connection. */
@@ -252,10 +253,12 @@ export class DiagramService {
   }
 
   undo(): void {
+    if (bpmnReadOnlyAtom()) return;
     this.faced.commandStack.undo();
   }
 
   redo(): void {
+    if (bpmnReadOnlyAtom()) return;
     this.faced.commandStack.redo();
   }
 
@@ -377,6 +380,7 @@ export class DiagramService {
 
   /** Routes a keydown through bpmn-js's keyboard handlers. */
   triggerKeydown(event: KeyboardEvent): boolean {
+    if (bpmnReadOnlyAtom()) return false;
     return Boolean(
       this.faced.eventBus.fire('keyboard.keydown', { keyEvent: event }),
     );
@@ -391,6 +395,7 @@ export class DiagramService {
     element: PaletteElement,
     options: SpawnOptions = {},
   ): Shape | null {
+    if (bpmnReadOnlyAtom()) return null;
     const position = options.position ?? getViewportCenter(this.faced.canvas);
     const target = getSpawnTarget(this.faced);
 
@@ -429,6 +434,7 @@ export class DiagramService {
     target: Element,
     type = 'bpmn:SequenceFlow',
   ): Element | null {
+    if (bpmnReadOnlyAtom()) return null;
     try {
       const connection = this.faced.modeling.connect(source, target, { type });
 
@@ -441,6 +447,7 @@ export class DiagramService {
   }
 
   duplicateElement(element: Element): Element | null {
+    if (bpmnReadOnlyAtom()) return null;
     const origin = getElementOrigin(element);
 
     const parent = (element.parent ??
@@ -462,10 +469,12 @@ export class DiagramService {
   }
 
   removeElement(element: Element): void {
+    if (bpmnReadOnlyAtom()) return;
     this.faced.modeling.removeElements([element]);
   }
 
   updateProperties(element: Element, properties: object): void {
+    if (bpmnReadOnlyAtom()) return;
     this.faced.modeling.updateProperties(element, properties);
   }
 
@@ -486,6 +495,7 @@ export class DiagramService {
 
   /** Writes the stage order; an empty list clears the attribute. */
   writeStageOrder(ids: string[]): void {
+    if (bpmnReadOnlyAtom()) return;
     this.faced.modeling.updateProperties(this.getProcessElement(), {
       [STAGE_ORDER_ATTR]:
         ids.length === 0 ? undefined : serializeStageOrder(ids),
@@ -532,6 +542,7 @@ export class DiagramService {
    * the attribute entirely, so the subprocess stops being a stage.
    */
   writeStageAttributes(element: Element, info: StageAttributes | null): void {
+    if (bpmnReadOnlyAtom()) return;
     this.faced.modeling.updateProperties(element, {
       [STAGE_ATTR]: info === null ? undefined : serializeStageAttributes(info),
     });
@@ -543,6 +554,7 @@ export class DiagramService {
    * before setting the other.
    */
   setConditionExpression(flow: Element, body: string | null): void {
+    if (bpmnReadOnlyAtom()) return;
     const trimmed = body?.trim() ?? '';
 
     const bo = flow.businessObject as {
@@ -598,6 +610,7 @@ export class DiagramService {
 
   /** Sets (or clears) the gateway's `default` outgoing flow. */
   setDefaultFlow(gateway: Element, flow: Element | null): void {
+    if (bpmnReadOnlyAtom()) return;
     this.faced.modeling.updateProperties(gateway, {
       default: flow ?? undefined,
     });
@@ -615,6 +628,7 @@ export class DiagramService {
     eventDefinitionType: string | null,
     elementType: string = element.type,
   ): Element | null {
+    if (bpmnReadOnlyAtom()) return null;
     try {
       const replaced = this.faced.bpmnReplace.replaceElement(element, {
         type: elementType,
@@ -634,6 +648,7 @@ export class DiagramService {
    * id, position and connections, and rebuilds the shape for the new type.
    */
   setGatewayType(element: Element, gatewayType: string): Element | null {
+    if (bpmnReadOnlyAtom()) return null;
     try {
       const replaced = this.faced.bpmnReplace.replaceElement(element, {
         type: gatewayType,
@@ -649,6 +664,7 @@ export class DiagramService {
 
   /** Toggles a boundary event between interrupting and non-interrupting. */
   setBoundaryInterrupting(element: Element, interrupting: boolean): void {
+    if (bpmnReadOnlyAtom()) return;
     this.faced.modeling.updateProperties(element, {
       cancelActivity: interrupting,
     });
@@ -656,6 +672,7 @@ export class DiagramService {
 
   /** Sets a timer event's value into the given `bpmn:TimerEventDefinition` field. */
   setTimerDefinition(element: Element, property: string, value: string): void {
+    if (bpmnReadOnlyAtom()) return;
     const trimmed = value.trim();
 
     const timerDefinition = this.faced.bpmnFactory.create(

@@ -50,6 +50,8 @@ export interface TableDataConfig<TData> {
 }
 
 interface DataTableProps<TData, TValue> {
+  emptyContent?: ReactNode;
+  errorContent?: ReactNode;
   columns: ColumnDef<TData, TValue>[];
   tableDataConfig: TableDataConfig<TData>;
   bulkActionsConfig?: BulkActionsConfig<TData>;
@@ -124,6 +126,12 @@ export function DataTable<TData, TValue>(props: DataTableProps<TData, TValue>) {
   };
 
   const renderErrorState = () => {
+    if (props.errorContent)
+      return (
+        <TableRow>
+          <TableCell colSpan={columns.length}>{props.errorContent}</TableCell>
+        </TableRow>
+      );
     return (
       <TableRow>
         <TableCell colSpan={columns.length} className="h-24 text-center">
@@ -149,6 +157,12 @@ export function DataTable<TData, TValue>(props: DataTableProps<TData, TValue>) {
   };
 
   const renderTableEmptyState = () => {
+    if (props.emptyContent)
+      return (
+        <TableRow>
+          <TableCell colSpan={columns.length}>{props.emptyContent}</TableCell>
+        </TableRow>
+      );
     return (
       <TableRow>
         <TableCell colSpan={columns.length} className="h-24 text-center">

@@ -5,7 +5,7 @@ import { Button } from '@repo/ui-kit/components/common/data-display/button';
 import { Field, FieldLabel } from '@repo/ui-kit/components/common/form/field';
 
 import { setSelectedRoles } from '../../models/actions/tasks';
-import { TASK_ROLE_OPTIONS } from '../../models/definitions/task-definitions';
+import { bpmnRoleOptionsAtom } from '../../models/editor-state';
 
 export interface RolesFieldProps {
   selectedRoles: string[];
@@ -28,20 +28,20 @@ export const RolesField = reatomComponent(function RolesField({
     <Field orientation="vertical" className="w-full gap-2">
       <FieldLabel>{t('bpmnEditor.inspector.roles')}</FieldLabel>
       <div className="flex flex-wrap gap-1.5">
-        {TASK_ROLE_OPTIONS.map((role) => {
-          const active = selectedRoles.includes(role.value);
+        {bpmnRoleOptionsAtom().map((role) => {
+          const active = selectedRoles.includes(role.id);
 
           return (
             <Button
-              key={role.value}
+              key={role.id}
               type="button"
               variant={active ? 'solid' : 'outline'}
               intent={active ? 'primary' : 'neutral'}
               size="xs"
               aria-pressed={active}
-              onClick={() => toggle(role.value)}
+              onClick={() => toggle(role.id)}
             >
-              {t(role.labelKey)}
+              {role.name}
             </Button>
           );
         })}

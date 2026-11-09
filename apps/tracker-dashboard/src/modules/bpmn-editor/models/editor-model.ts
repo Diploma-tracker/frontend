@@ -282,10 +282,7 @@ export const redo = action(() => {
 });
 
 /**
- * Discards the pending changes.
- *
- * TODO: once the diagram endpoint is wired up in `diagram-persistence.ts`,
- * reload the last persisted revision instead of just dropping the selection.
+ * Clears transient selection/error state. The host owns saved-content restoration.
  */
 export const cancelChanges = action(() => {
   setError(null);

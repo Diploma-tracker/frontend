@@ -19,8 +19,10 @@ import { Route as appAppProjectEnrollmentRouteImport } from './routes/(app)/_app
 import { Route as appAppDesignRouteImport } from './routes/(app)/_app.design'
 import { Route as appAppThesisProcessIndexRouteImport } from './routes/(app)/_app.thesis-process.index'
 import { Route as appAppProjectEnrollmentIndexRouteImport } from './routes/(app)/_app.project-enrollment.index'
+import { Route as appAppDesignIndexRouteImport } from './routes/(app)/_app.design.index'
 import { Route as appAppThesisProcessProcessIdRouteImport } from './routes/(app)/_app.thesis-process.$processId'
 import { Route as appAppProjectEnrollmentRoundIdRouteImport } from './routes/(app)/_app.project-enrollment.$roundId'
+import { Route as appAppDesignDefinitionIdRouteImport } from './routes/(app)/_app.design.$definitionId'
 import { Route as appAppDefenseRoundIdRouteImport } from './routes/(app)/_app.defense.$roundId'
 
 const authAuthRoute = authAuthRouteImport.update({
@@ -73,6 +75,11 @@ const appAppProjectEnrollmentIndexRoute =
     path: '/',
     getParentRoute: () => appAppProjectEnrollmentRoute,
   } as any)
+const appAppDesignIndexRoute = appAppDesignIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => appAppDesignRoute,
+} as any)
 const appAppThesisProcessProcessIdRoute =
   appAppThesisProcessProcessIdRouteImport.update({
     id: '/$processId',
@@ -85,6 +92,12 @@ const appAppProjectEnrollmentRoundIdRoute =
     path: '/$roundId',
     getParentRoute: () => appAppProjectEnrollmentRoute,
   } as any)
+const appAppDesignDefinitionIdRoute =
+  appAppDesignDefinitionIdRouteImport.update({
+    id: '/$definitionId',
+    path: '/$definitionId',
+    getParentRoute: () => appAppDesignRoute,
+  } as any)
 const appAppDefenseRoundIdRoute = appAppDefenseRoundIdRouteImport.update({
   id: '/defense/$roundId',
   path: '/defense/$roundId',
@@ -92,26 +105,29 @@ const appAppDefenseRoundIdRoute = appAppDefenseRoundIdRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/design': typeof appAppDesignRoute
+  '/design': typeof appAppDesignRouteWithChildren
   '/project-enrollment': typeof appAppProjectEnrollmentRouteWithChildren
   '/schedule': typeof appAppScheduleRoute
   '/thesis-process': typeof appAppThesisProcessRouteWithChildren
   '/login': typeof authAuthLoginRoute
   '/': typeof appAppIndexRoute
   '/defense/$roundId': typeof appAppDefenseRoundIdRoute
+  '/design/$definitionId': typeof appAppDesignDefinitionIdRoute
   '/project-enrollment/$roundId': typeof appAppProjectEnrollmentRoundIdRoute
   '/thesis-process/$processId': typeof appAppThesisProcessProcessIdRoute
+  '/design/': typeof appAppDesignIndexRoute
   '/project-enrollment/': typeof appAppProjectEnrollmentIndexRoute
   '/thesis-process/': typeof appAppThesisProcessIndexRoute
 }
 export interface FileRoutesByTo {
-  '/design': typeof appAppDesignRoute
   '/schedule': typeof appAppScheduleRoute
   '/login': typeof authAuthLoginRoute
   '/': typeof appAppIndexRoute
   '/defense/$roundId': typeof appAppDefenseRoundIdRoute
+  '/design/$definitionId': typeof appAppDesignDefinitionIdRoute
   '/project-enrollment/$roundId': typeof appAppProjectEnrollmentRoundIdRoute
   '/thesis-process/$processId': typeof appAppThesisProcessProcessIdRoute
+  '/design': typeof appAppDesignIndexRoute
   '/project-enrollment': typeof appAppProjectEnrollmentIndexRoute
   '/thesis-process': typeof appAppThesisProcessIndexRoute
 }
@@ -119,15 +135,17 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/(app)/_app': typeof appAppRouteWithChildren
   '/(auth)/_auth': typeof authAuthRouteWithChildren
-  '/(app)/_app/design': typeof appAppDesignRoute
+  '/(app)/_app/design': typeof appAppDesignRouteWithChildren
   '/(app)/_app/project-enrollment': typeof appAppProjectEnrollmentRouteWithChildren
   '/(app)/_app/schedule': typeof appAppScheduleRoute
   '/(app)/_app/thesis-process': typeof appAppThesisProcessRouteWithChildren
   '/(auth)/_auth/login': typeof authAuthLoginRoute
   '/(app)/_app/': typeof appAppIndexRoute
   '/(app)/_app/defense/$roundId': typeof appAppDefenseRoundIdRoute
+  '/(app)/_app/design/$definitionId': typeof appAppDesignDefinitionIdRoute
   '/(app)/_app/project-enrollment/$roundId': typeof appAppProjectEnrollmentRoundIdRoute
   '/(app)/_app/thesis-process/$processId': typeof appAppThesisProcessProcessIdRoute
+  '/(app)/_app/design/': typeof appAppDesignIndexRoute
   '/(app)/_app/project-enrollment/': typeof appAppProjectEnrollmentIndexRoute
   '/(app)/_app/thesis-process/': typeof appAppThesisProcessIndexRoute
 }
@@ -141,19 +159,22 @@ export interface FileRouteTypes {
     | '/login'
     | '/'
     | '/defense/$roundId'
+    | '/design/$definitionId'
     | '/project-enrollment/$roundId'
     | '/thesis-process/$processId'
+    | '/design/'
     | '/project-enrollment/'
     | '/thesis-process/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/design'
     | '/schedule'
     | '/login'
     | '/'
     | '/defense/$roundId'
+    | '/design/$definitionId'
     | '/project-enrollment/$roundId'
     | '/thesis-process/$processId'
+    | '/design'
     | '/project-enrollment'
     | '/thesis-process'
   id:
@@ -167,8 +188,10 @@ export interface FileRouteTypes {
     | '/(auth)/_auth/login'
     | '/(app)/_app/'
     | '/(app)/_app/defense/$roundId'
+    | '/(app)/_app/design/$definitionId'
     | '/(app)/_app/project-enrollment/$roundId'
     | '/(app)/_app/thesis-process/$processId'
+    | '/(app)/_app/design/'
     | '/(app)/_app/project-enrollment/'
     | '/(app)/_app/thesis-process/'
   fileRoutesById: FileRoutesById
@@ -250,6 +273,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appAppProjectEnrollmentIndexRouteImport
       parentRoute: typeof appAppProjectEnrollmentRoute
     }
+    '/(app)/_app/design/': {
+      id: '/(app)/_app/design/'
+      path: '/'
+      fullPath: '/design/'
+      preLoaderRoute: typeof appAppDesignIndexRouteImport
+      parentRoute: typeof appAppDesignRoute
+    }
     '/(app)/_app/thesis-process/$processId': {
       id: '/(app)/_app/thesis-process/$processId'
       path: '/$processId'
@@ -264,6 +294,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appAppProjectEnrollmentRoundIdRouteImport
       parentRoute: typeof appAppProjectEnrollmentRoute
     }
+    '/(app)/_app/design/$definitionId': {
+      id: '/(app)/_app/design/$definitionId'
+      path: '/$definitionId'
+      fullPath: '/design/$definitionId'
+      preLoaderRoute: typeof appAppDesignDefinitionIdRouteImport
+      parentRoute: typeof appAppDesignRoute
+    }
     '/(app)/_app/defense/$roundId': {
       id: '/(app)/_app/defense/$roundId'
       path: '/defense/$roundId'
@@ -273,6 +310,20 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface appAppDesignRouteChildren {
+  appAppDesignDefinitionIdRoute: typeof appAppDesignDefinitionIdRoute
+  appAppDesignIndexRoute: typeof appAppDesignIndexRoute
+}
+
+const appAppDesignRouteChildren: appAppDesignRouteChildren = {
+  appAppDesignDefinitionIdRoute: appAppDesignDefinitionIdRoute,
+  appAppDesignIndexRoute: appAppDesignIndexRoute,
+}
+
+const appAppDesignRouteWithChildren = appAppDesignRoute._addFileChildren(
+  appAppDesignRouteChildren,
+)
 
 interface appAppProjectEnrollmentRouteChildren {
   appAppProjectEnrollmentRoundIdRoute: typeof appAppProjectEnrollmentRoundIdRoute
@@ -304,7 +355,7 @@ const appAppThesisProcessRouteWithChildren =
   appAppThesisProcessRoute._addFileChildren(appAppThesisProcessRouteChildren)
 
 interface appAppRouteChildren {
-  appAppDesignRoute: typeof appAppDesignRoute
+  appAppDesignRoute: typeof appAppDesignRouteWithChildren
   appAppProjectEnrollmentRoute: typeof appAppProjectEnrollmentRouteWithChildren
   appAppScheduleRoute: typeof appAppScheduleRoute
   appAppThesisProcessRoute: typeof appAppThesisProcessRouteWithChildren
@@ -313,7 +364,7 @@ interface appAppRouteChildren {
 }
 
 const appAppRouteChildren: appAppRouteChildren = {
-  appAppDesignRoute: appAppDesignRoute,
+  appAppDesignRoute: appAppDesignRouteWithChildren,
   appAppProjectEnrollmentRoute: appAppProjectEnrollmentRouteWithChildren,
   appAppScheduleRoute: appAppScheduleRoute,
   appAppThesisProcessRoute: appAppThesisProcessRouteWithChildren,

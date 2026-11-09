@@ -1,8 +1,6 @@
 import { useState } from 'react';
 
-import { availableFormsAtom, generateFormFromDomain } from '@/modules/forms';
 import { FormPreview } from '@/shared/components/json-forms';
-import { CREATE_DESIGN_FORM_EVENT } from '@/shared/events/design';
 import { useTranslation } from '@/shared/utils/i18n';
 import { CaretDownIcon, PlusIcon } from '@phosphor-icons/react';
 import { reatomComponent } from '@reatom/react';
@@ -24,6 +22,10 @@ import { Field, FieldLabel } from '@repo/ui-kit/components/common/form/field';
 import { Input } from '@repo/ui-kit/components/common/form/input';
 
 import { setSelectedFormKey } from '../../models/actions/tasks';
+import {
+  bpmnFormOptionsAtom,
+  requestBpmnFormCreation,
+} from '../../models/editor-state';
 
 export interface FormFieldProps {
   formKey: string | null;
@@ -35,7 +37,7 @@ export const FormField = reatomComponent(function FormField({
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
-  const availableForms = availableFormsAtom();
+  const availableForms = bpmnFormOptionsAtom();
   const filteredForms = availableForms.filter((form) =>
     form.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
   );
@@ -51,7 +53,7 @@ export const FormField = reatomComponent(function FormField({
       className="flex aspect-square flex-col items-center justify-center gap-2 rounded-xl border border-dashed bg-muted/30 text-muted-foreground transition-colors hover:border-primary hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
       onClick={() => {
         closeSelector();
-        globalThis.dispatchEvent(new Event(CREATE_DESIGN_FORM_EVENT));
+        requestBpmnFormCreation();
       }}
     >
       <PlusIcon className="size-8" />
@@ -85,9 +87,7 @@ export const FormField = reatomComponent(function FormField({
               variant="outline"
               size="icon"
               aria-label={t('design.actions.createForm')}
-              onClick={() =>
-                globalThis.dispatchEvent(new Event(CREATE_DESIGN_FORM_EVENT))
-              }
+              onClick={requestBpmnFormCreation}
             >
               <PlusIcon />
             </Button>
@@ -129,7 +129,7 @@ export const FormField = reatomComponent(function FormField({
               <div className="grid grid-cols-2 content-start gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {createFormTile}
                 {filteredForms.map((form) => {
-                  const { schema, uischema } = generateFormFromDomain(form);
+                  const { schema, uischema } = form;
 
                   return (
                     <button

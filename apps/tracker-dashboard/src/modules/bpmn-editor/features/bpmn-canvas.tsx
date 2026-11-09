@@ -20,7 +20,12 @@ import {
   setTool,
   setUndoRedoState,
 } from '../models/editor-model';
-import { starterDiagramXml } from '../models/starter-diagram';
+import {
+  bpmnChangesAtom,
+  bpmnLoadVersionAtom,
+  bpmnReadOnlyAtom,
+  bpmnSourceAtom,
+} from '../models/editor-state';
 import './bpmn-canvas.css';
 import FlowRenderer from './renderers/flow-renderer';
 import StageRenderer from './renderers/stage-renderer';
@@ -46,6 +51,8 @@ const MAX_DOT_PX = 5;
 export const BpmnCanvas = reatomComponent(function BpmnCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);
   const { t } = useTranslation();
+  const xml = bpmnSourceAtom();
+  const loadVersion = bpmnLoadVersionAtom();
 
   useEffect(() => {
     const container = containerRef.current;
@@ -145,6 +152,7 @@ export const BpmnCanvas = reatomComponent(function BpmnCanvas() {
 
     disposers.push(
       service.onDiagramChanged(() => {
+        if (imported) bpmnChangesAtom.set((value) => value + 1);
         refreshStageState();
         setUndoRedoState(service.canUndo(), service.canRedo());
       }),
@@ -152,7 +160,7 @@ export const BpmnCanvas = reatomComponent(function BpmnCanvas() {
 
     // The canvas mounts once per design session, not once per tab activation.
     service
-      .importXml(starterDiagramXml)
+      .importXml(xml)
       .then(({ error }: { error?: string }) => {
         if (disposed) return;
         if (error) {
@@ -185,11 +193,12 @@ export const BpmnCanvas = reatomComponent(function BpmnCanvas() {
       setSelectedElement(null);
       refreshStageState();
     };
-  }, []);
+  }, [xml, loadVersion]);
 
   return (
     <div className="relative h-full w-full">
       <div
+        inert={bpmnReadOnlyAtom()}
         ref={containerRef}
         className="h-full w-full"
         data-tool={activeToolAtom() ?? 'default'}

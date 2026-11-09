@@ -1,5 +1,3 @@
-import { k } from '@/shared/utils/i18n';
-
 /**
  * Discriminator values stored in the custom `taskDefinitionKey` attribute of
  * the task kinds the editor supports.
@@ -169,31 +167,3 @@ export const suggestDecisionKey = (name: string, id: string): string => {
 
   return `${camel}Decision`;
 };
-
-export interface RoleOption {
-  value: string;
-  labelKey: string;
-}
-
-/**
- * Roles selectable for a task. Mocked for now — the real list will come from
- * the backend.
- */
-export const TASK_ROLE_OPTIONS: RoleOption[] = [
-  { value: 'admin', labelKey: k('thesisProcess.roles.admin') },
-  { value: 'student', labelKey: k('thesisProcess.roles.student') },
-  { value: 'supervisor', labelKey: k('thesisProcess.roles.supervisor') },
-  {
-    value: 'plagiarism_supervisor',
-    labelKey: k('thesisProcess.roles.plagiarism_supervisor'),
-  },
-  {
-    value: 'internship_supervisor',
-    labelKey: k('thesisProcess.roles.internship_supervisor'),
-  },
-  {
-    value: 'commission_member',
-    labelKey: k('thesisProcess.roles.commission_member'),
-  },
-  { value: 'reviewer', labelKey: k('thesisProcess.roles.reviewer') },
-];

@@ -106,7 +106,13 @@ export {
   paletteElements,
   toolEntries,
 } from './features/element-catalog';
-export { type SaveResult, saveDiagram } from './models/diagram-persistence';
+export {
+  bpmnEditor,
+  type BpmnEditor,
+  type BpmnEditorConfiguration,
+  type BpmnFormOption,
+  type BpmnRoleOption,
+} from './models/editor-session';
 export {
   type ApproveTaskInfo,
   type ConnectionInfo,
