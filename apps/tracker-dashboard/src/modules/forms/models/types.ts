@@ -26,20 +26,19 @@ export type FieldKind = 'string' | 'integer' | 'boolean' | 'file';
  * не хардкодиться на фронтенді.
  */
 export interface ProjectFieldDefinition {
-  name: string;
+  id: string;
+  label: string;
   kind: FieldKind;
-  schema: ProjectFieldSchema;
+  /** Null while the current schema is unavailable; an empty schema object is valid. */
+  schema: ProjectFieldSchema | null;
   icon?: ComponentType<{ className?: string }>;
 }
 
 /**
- * Поле, яке користувач конструює в білдері. `name` посилається на
- * ProjectFieldDefinition.name.
+ * Form-specific settings and a stable definition-field UUID;
  */
 export interface FormField {
-  name: string;
-  kind: FieldKind; // aggregated from ProjectFieldDefinition
-  schema: ProjectFieldSchema; // aggregated from ProjectFieldDefinition
+  field_id: string;
   label: string;
   required: boolean;
   placeholder?: string;
@@ -48,7 +47,7 @@ export interface FormField {
 export interface OneOfRequiredRule {
   id: string;
   type: 'one_of_required';
-  field_names: string[];
+  field_ids: string[];
 }
 
 export type ValidationRule = OneOfRequiredRule;
@@ -72,3 +71,7 @@ export interface BuilderOutput {
   schema: JsonSchema;
   uischema: Layout;
 }
+
+export type FormPreviewResult =
+  | ({ status: 'ready' } & BuilderOutput)
+  | { status: 'unavailable'; fieldIds: string[] };

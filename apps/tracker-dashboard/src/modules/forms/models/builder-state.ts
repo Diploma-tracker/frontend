@@ -28,8 +28,8 @@ export type DragSession = {
 
 export const fieldsAtom = atom<FormField[]>([], 'formBuilder.fields').extend(
   (target) => ({
-    get: (name: string) => target().find((item) => item.name === name) ?? null,
-    has: (name: string) => !!target().find((item) => item.name === name),
+    get: (id: string) => target().find((item) => item.field_id === id) ?? null,
+    has: (id: string) => !!target().find((item) => item.field_id === id),
   }),
 );
 export const layoutAtom = atom<RowLayout>([], 'formBuilder.layout');
@@ -49,6 +49,7 @@ export const dropSessionAtom = atom<DragSession | null>(
 );
 
 export const formIdAtom = atom<string>('', 'formBuilder.formId');
+export const formsReadOnlyAtom = atom(false, 'forms.readOnly');
 export const formNameAtom = atom<string>('', 'formBuilder.formName');
 export const rulesAtom = atom<ValidationRule[]>([], 'formBuilder.rules');
 export const previewDataAtom = atom<Record<string, unknown>>(
@@ -62,11 +63,12 @@ export const previewDataAtom = atom<Record<string, unknown>>(
 
 export const createRuleId = (): string => globalThis.crypto.randomUUID();
 
-const [
-  [layoutAtomResult, fieldsAtomResult, rulesAtomResult, formNameAtomResult],
-  commitBuilderState,
-  rollbackBuilderState,
-] = createAtomsWithCommit(layoutAtom, fieldsAtom, rulesAtom, formNameAtom);
+const [, commitBuilderState, rollbackBuilderState] = createAtomsWithCommit(
+  layoutAtom,
+  fieldsAtom,
+  rulesAtom,
+  formNameAtom,
+);
 
 export const rollback = rollbackBuilderState;
 
@@ -78,23 +80,23 @@ export const rollback = rollbackBuilderState;
 const pruneUnplacedFields = (): void => {
   const placedNames = new Set(layoutAtom().flat());
   const unplacedNames = fieldsAtom()
-    .filter((field) => !placedNames.has(field.name))
-    .map((field) => field.name);
+    .filter((field) => !placedNames.has(field.field_id))
+    .map((field) => field.field_id);
 
   if (unplacedNames.length === 0) return;
 
   fieldsAtom.set((fields) =>
-    fields.filter((field) => !unplacedNames.includes(field.name)),
+    fields.filter((field) => !unplacedNames.includes(field.field_id)),
   );
   rulesAtom.set((rules) =>
     rules
       .map((rule) => ({
         ...rule,
-        field_names: rule.field_names.filter(
+        field_ids: rule.field_ids.filter(
           (name) => !unplacedNames.includes(name),
         ),
       }))
-      .filter((rule) => rule.field_names.length >= 2),
+      .filter((rule) => rule.field_ids.length >= 2),
   );
   selectedFieldNameAtom.set((selected) =>
     selected && unplacedNames.includes(selected) ? null : selected,
@@ -124,20 +126,20 @@ export const loadDefinition = action((definition: FormDefinition) => {
 export const createFormFieldFromDefinition = (
   definition: ProjectFieldDefinition,
 ): FormField => ({
-  name: definition.name,
-  label: definition.name,
-  kind: definition.kind,
-  schema: definition.schema,
+  field_id: definition.id,
+  label: definition.label,
   required: false,
 });
 
 /**
- * Adds a field instance. `FormField.name` doubles as the catalog type name, so
- * a catalog field can be placed at most once — adding an existing type is a
+ * Adds a field reference. A definition field can be placed at most once; adding it again is a
  * no-op returning the field already on the canvas.
  */
 export const addField = (field: FormField): FormField => {
-  const existing = fieldsAtom().find((item) => item.name === field.name);
+  if (formsReadOnlyAtom()) return field;
+  const existing = fieldsAtom().find(
+    (item) => item.field_id === field.field_id,
+  );
   if (existing) {
     return existing;
   }
@@ -152,9 +154,12 @@ export const placeField = (
   field: FormField,
   target: AddTarget = { kind: 'addNewRowInBottom' },
 ): FormField => {
+  if (formsReadOnlyAtom()) return field;
   const instance = addField(field);
-  layoutAtom.set((current) => placeInLayout(current, instance.name, target));
-  selectedFieldNameAtom.set(instance.name);
+  layoutAtom.set((current) =>
+    placeInLayout(current, instance.field_id, target),
+  );
+  selectedFieldNameAtom.set(instance.field_id);
   return instance;
 };
 
@@ -166,6 +171,7 @@ export const moveField = (
   name: string,
   target: AddTarget = { kind: 'addNewRowInBottom' },
 ): void => {
+  if (formsReadOnlyAtom()) return;
   layoutAtom.set((layout) => {
     const next = placeInLayout(removeFromLayout(layout, name), name, target);
 
@@ -174,6 +180,7 @@ export const moveField = (
 };
 
 export const unplaceField = (name: string): void => {
+  if (formsReadOnlyAtom()) return;
   layoutAtom.set((layout) => {
     const next = removeFromLayout(layout, name);
 
@@ -183,15 +190,18 @@ export const unplaceField = (name: string): void => {
 
 /** Removes a field (from fields, layout, rules) for good. */
 export const removeField = (name: string): void => {
-  fieldsAtom.set((current) => current.filter((field) => field.name !== name));
+  if (formsReadOnlyAtom()) return;
+  fieldsAtom.set((current) =>
+    current.filter((field) => field.field_id !== name),
+  );
   layoutAtom.set((current) => removeFromLayout(current, name));
   rulesAtom.set((current) =>
     current
       .map((rule) => ({
         ...rule,
-        field_names: rule.field_names.filter((id) => id !== name),
+        field_ids: rule.field_ids.filter((id) => id !== name),
       }))
-      .filter((rule) => rule.field_names.length >= 2),
+      .filter((rule) => rule.field_ids.length >= 2),
   );
   selectedFieldNameAtom.set((selected) =>
     selected === name ? null : selected,
@@ -202,9 +212,12 @@ export const updateFieldProps = (
   name: string,
   patch: Partial<FormField>,
 ): void => {
+  if (formsReadOnlyAtom()) return;
   fieldsAtom.set((current) =>
     current.map((field) =>
-      field.name === name ? { ...field, ...patch } : field,
+      field.field_id === name
+        ? { ...field, ...patch, field_id: field.field_id }
+        : field,
     ),
   );
 };
@@ -222,10 +235,12 @@ export const selectField = (name: string | null): void => {
 // ---------------------------------------------------------------------------
 
 export const addRule = (rule: ValidationRule): void => {
+  if (formsReadOnlyAtom()) return;
   rulesAtom.set((current) => [...current, rule]);
 };
 
 export const removeRule = (ruleId: string): void => {
+  if (formsReadOnlyAtom()) return;
   rulesAtom.set((current) => current.filter((rule) => rule.id !== ruleId));
 };
 
@@ -233,29 +248,42 @@ export const removeRule = (ruleId: string): void => {
 // Derived output
 // ---------------------------------------------------------------------------
 
-/**
- * Поточна конфігурація білдера у формі FormDefinition — це саме те, що
- * відсилаємо на бекенд як результат білдингу (документ таблиці
- * form_definitions).
- */
-export const formDefinition = computed<FormDefinition>(
-  () => ({
+/** Collect live editing data with the same unplacement semantics as local Apply. */
+export const collectFormData = (): FormDefinition => {
+  const placed = new Set(layoutAtom().flat());
+  const unplaced = new Set(
+    fieldsAtom()
+      .filter((field) => !placed.has(field.field_id))
+      .map((field) => field.field_id),
+  );
+  return {
     id: formIdAtom(),
-    name: formNameAtomResult(),
-    fields: fieldsAtomResult(),
-    validation_rules: rulesAtomResult(),
-    ui: layoutAtomResult(),
-  }),
+    name: formNameAtom(),
+    fields: fieldsAtom().filter((field) => placed.has(field.field_id)),
+    validation_rules: unplaced.size
+      ? rulesAtom()
+          .map((rule) => ({
+            ...rule,
+            field_ids: rule.field_ids.filter((id) => !unplaced.has(id)),
+          }))
+          .filter((rule) => rule.field_ids.length >= 2)
+      : rulesAtom(),
+    ui: layoutAtom(),
+  };
+};
+
+export const formDefinition = computed<FormDefinition>(
+  () => collectFormData(),
   'formBuilder.formDefinition',
 );
 
 /**
  * JSON Schema + uiSchema для поточної конфігурації білдера. Будується з
- * `formDefinition` + `catalogAtom` (ProjectFieldDefinition.schema надходить з
+ * Plain `formDefinition` + `catalogAtom` (ProjectFieldDefinition.schema надходить з
  * бекенду), а uiSchema — з `layoutAtom` (кожен рядок → HorizontalLayout).
  */
 export const builderOutput = computed(
-  () => generateFormFromDomain(formDefinition()),
+  () => generateFormFromDomain(formDefinition(), catalogAtom()),
   'formBuilder.output',
 );
 
@@ -265,6 +293,6 @@ export const builderOutput = computed(
  * показує лише ще не використані типи.
  */
 export const availableFieldsAtom = computed(() => {
-  const placedNames = new Set(fieldsAtom().map((field) => field.name));
-  return catalogAtom().filter((field) => !placedNames.has(field.name));
+  const placedIds = new Set(fieldsAtom().map((field) => field.field_id));
+  return catalogAtom().filter((field) => !placedIds.has(field.id));
 }, 'formBuilder.availableFields');

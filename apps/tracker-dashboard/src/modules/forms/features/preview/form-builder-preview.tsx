@@ -14,6 +14,7 @@ import {
 import { cn } from '@repo/ui-kit/lib/utils';
 
 import { builderOutput, previewDataAtom } from '../../models/builder-state';
+import { UnavailableFormPreview } from './unavailable-form-preview';
 
 interface FormBuilderPreviewProps {
   classNames?: string;
@@ -29,7 +30,9 @@ export const FormBuilderPreview = reatomComponent(function FormBuilderPreview({
 }: FormBuilderPreviewProps) {
   const { t } = useTranslation();
   const [data, setData] = useAtom(previewDataAtom);
-  const { schema, uischema } = builderOutput();
+  const preview = builderOutput();
+  if (preview.status === 'unavailable') return <UnavailableFormPreview />;
+  const { schema, uischema } = preview;
 
   return (
     <DeclarativeForm

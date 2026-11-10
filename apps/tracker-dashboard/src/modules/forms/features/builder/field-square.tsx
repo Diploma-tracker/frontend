@@ -48,7 +48,7 @@ export const FieldSquare = function FieldSquare({
     >
       <Icon aria-hidden="true" className="size-6 text-muted-foreground" />
       <span className="line-clamp-2 text-xs leading-tight text-muted-foreground">
-        {field.name}
+        {field.label}
       </span>
     </div>
   );

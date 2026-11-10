@@ -5,8 +5,7 @@ export type BpmnRoleOption = { id: string; name: string };
 export type BpmnFormOption = {
   id: string;
   name: string;
-  schema: JsonSchema;
-  uischema: Layout;
+  preview: { schema: JsonSchema; uischema: Layout } | null;
 };
 
 export const bpmnSourceAtom = atom('', 'bpmnEditor.source');

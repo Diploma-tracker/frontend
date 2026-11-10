@@ -23,7 +23,7 @@ export const FormDragOverlay = reatomComponent(function FormDragOverlay() {
    */
   const dragSession = dragSessionAtom();
   const draggedField = dragSession
-    ? (catalogAtom().find((item) => item.name === dragSession.name) ?? null)
+    ? (catalogAtom().find((item) => item.id === dragSession.name) ?? null)
     : null;
 
   return (

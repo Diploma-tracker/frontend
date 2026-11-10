@@ -19,7 +19,7 @@ export const FormPanel = reatomComponent(function FormPanel() {
   const selectedId = selectedFieldNameAtom();
 
   const selectedField =
-    fields.find((field) => field.name === selectedId) ?? null;
+    fields.find((field) => field.field_id === selectedId) ?? null;
 
   if (selectedField) {
     return (

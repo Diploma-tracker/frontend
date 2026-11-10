@@ -31,6 +31,7 @@ import {
   dropSessionAtom,
   fieldsAtom,
   formNameAtom,
+  formsReadOnlyAtom,
   layoutAtom,
   moveField,
   rollback,
@@ -249,6 +250,7 @@ export const FormBuilder = reatomComponent(function FormBuilder({
 }: FormBuilderProps) {
   const { t } = useTranslation();
   const formName = formNameAtom();
+  const readOnly = formsReadOnlyAtom();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, {
@@ -317,7 +319,7 @@ export const FormBuilder = reatomComponent(function FormBuilder({
 
       dragSessionAtom.set({
         source: 'palette',
-        name: instance.name,
+        name: instance.field_id,
       });
 
       return;
@@ -456,6 +458,7 @@ export const FormBuilder = reatomComponent(function FormBuilder({
           <Input
             id="form-builder-name"
             value={formName}
+            disabled={readOnly}
             placeholder={t('design.formName')}
             autoComplete="off"
             maxLength={120}
@@ -474,11 +477,15 @@ export const FormBuilder = reatomComponent(function FormBuilder({
         onDragCancel={handleDragCancel}
         modifiers={[anchorModifier(['center', 'top'], [0, 10])]}
       >
-        <div className="grid grid-cols-[320px_minmax(0,1fr)_340px] items-start gap-6">
+        <fieldset
+          disabled={readOnly}
+          inert={readOnly}
+          className="grid grid-cols-[320px_minmax(0,1fr)_340px] items-start gap-6"
+        >
           <FieldPalette />
           <FormCanvas />
           <FormPanel />
-        </div>
+        </fieldset>
 
         <FormDragOverlay />
       </DndContext>

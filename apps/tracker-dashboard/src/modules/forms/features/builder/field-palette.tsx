@@ -30,7 +30,7 @@ const PaletteItem = reatomComponent(function PaletteItem({
   addLabel,
 }: PaletteItemProps) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
-    id: `form-field-palette-${field.name}`,
+    id: `form-field-palette-${field.id}`,
     data: { source: 'palette', field },
   });
 
@@ -46,8 +46,8 @@ const PaletteItem = reatomComponent(function PaletteItem({
       {...listeners}
       onClick={handleAdd}
       field={field}
-      title={field.name}
-      aria-label={`${addLabel}: ${field.name}`}
+      title={field.label}
+      aria-label={`${addLabel}: ${field.label}`}
       className={cn('cursor-grab', isDragging ? 'opacity-0' : 'opacity-100')}
     />
   );
@@ -68,7 +68,7 @@ export const FieldPalette = reatomComponent(function FieldPalette() {
       <CardContent className="grid grid-cols-3 justify-items-center gap-2">
         {availableFieldsAtom().map((field) => (
           <PaletteItem
-            key={field.name}
+            key={field.id}
             field={field}
             addLabel={t('formBuilder.palette.addField')}
           />

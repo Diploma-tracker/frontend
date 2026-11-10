@@ -1,5 +1,3 @@
-import { useMemo } from 'react';
-
 import { jsonFormsRenderers } from '@/shared/components/json-forms';
 import { useTranslation } from '@/shared/utils/i18n';
 import { defaultAnimateLayoutChanges, useSortable } from '@dnd-kit/sortable';
@@ -18,8 +16,9 @@ import {
   removeField,
   selectedFieldNameAtom,
 } from '../../models/builder-state';
+import { catalogAtom } from '../../models/field-catalog';
 import { generateFormFromDomain } from '../../models/schema-generator';
-import type { BuilderOutput } from '../../models/types';
+import { UnavailableFormPreview } from '../preview/unavailable-form-preview';
 
 interface PlacedFieldProps {
   name: string;
@@ -49,16 +48,18 @@ export const PlacedField = reatomComponent(function PlacedField({
 
   const isDragged = dragSessionAtom()?.name === name;
 
-  const preview = useMemo<BuilderOutput | null>(() => {
-    if (!field) return null;
-    return generateFormFromDomain({
-      id: globalThis.crypto.randomUUID(),
-      name: '',
-      fields: [field],
-      validation_rules: [],
-      ui: [[field.name]],
-    });
-  }, [field]);
+  const preview = field
+    ? generateFormFromDomain(
+        {
+          id: '',
+          name: '',
+          fields: [field],
+          validation_rules: [],
+          ui: [[field.field_id]],
+        },
+        catalogAtom(),
+      )
+    : null;
 
   const handleSelect = () => {
     selectedFieldNameAtom.set((current) => (current === name ? null : name));
@@ -98,13 +99,17 @@ export const PlacedField = reatomComponent(function PlacedField({
       )}
     >
       <div className="pointer-events-none select-none">
-        <JsonForms
-          data={{}}
-          schema={preview.schema}
-          uischema={preview.uischema}
-          renderers={jsonFormsRenderers}
-          readonly
-        />
+        {preview.status === 'ready' ? (
+          <JsonForms
+            data={{}}
+            schema={preview.schema}
+            uischema={preview.uischema}
+            renderers={jsonFormsRenderers}
+            readonly
+          />
+        ) : (
+          <UnavailableFormPreview title={field.label} />
+        )}
       </div>
 
       <div

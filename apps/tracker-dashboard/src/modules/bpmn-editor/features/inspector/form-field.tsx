@@ -129,8 +129,6 @@ export const FormField = reatomComponent(function FormField({
               <div className="grid grid-cols-2 content-start gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {createFormTile}
                 {filteredForms.map((form) => {
-                  const { schema, uischema } = form;
-
                   return (
                     <button
                       key={form.id}
@@ -142,13 +140,22 @@ export const FormField = reatomComponent(function FormField({
                         closeSelector();
                       }}
                     >
-                      <FormPreview
-                        inert
-                        schema={schema}
-                        uischema={uischema}
-                        title={form.name}
-                        className="w-full rounded-xl"
-                      />
+                      {form.preview ? (
+                        <FormPreview
+                          inert
+                          schema={form.preview.schema}
+                          uischema={form.preview.uischema}
+                          title={form.name}
+                          className="w-full rounded-xl"
+                        />
+                      ) : (
+                        <div className="rounded-xl border bg-muted/30 p-4 text-sm text-muted-foreground">
+                          <p className="font-medium text-foreground">
+                            {form.name}
+                          </p>
+                          <p>{t('formBuilder.preview.unavailable')}</p>
+                        </div>
+                      )}
                     </button>
                   );
                 })}

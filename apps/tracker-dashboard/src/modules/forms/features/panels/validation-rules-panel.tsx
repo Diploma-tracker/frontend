@@ -49,7 +49,7 @@ export const ValidationRulesPanel = reatomComponent(
     const labelsByName = useMemo(() => {
       const map = new Map<string, string>();
       for (const field of fields) {
-        map.set(field.name, field.label);
+        map.set(field.field_id, field.label);
       }
       return map;
     }, [fields]);
@@ -71,7 +71,7 @@ export const ValidationRulesPanel = reatomComponent(
       onAdd({
         id: createRuleId(),
         type: 'one_of_required',
-        field_names: selectedFieldNames,
+        field_ids: selectedFieldNames,
       });
       handleCancel();
     };
@@ -98,7 +98,7 @@ export const ValidationRulesPanel = reatomComponent(
           ) : (
             <div className="flex flex-col gap-2">
               {rules.map((rule) => {
-                const labels = rule.field_names
+                const labels = rule.field_ids
                   .map((name) => labelsByName.get(name))
                   .filter((label): label is string => Boolean(label));
                 return (
@@ -140,16 +140,16 @@ export const ValidationRulesPanel = reatomComponent(
               ) : (
                 <div className="flex flex-col gap-1">
                   {fields.map((field) => {
-                    const checked = selectedFieldNames.includes(field.name);
+                    const checked = selectedFieldNames.includes(field.field_id);
                     return (
                       <Field
-                        key={field.name}
+                        key={field.field_id}
                         orientation="horizontal"
                         className="gap-3 rounded-md px-2 py-1"
                       >
                         <Checkbox
                           checked={checked}
-                          onCheckedChange={() => toggleField(field.name)}
+                          onCheckedChange={() => toggleField(field.field_id)}
                         />
                         <FieldContent>
                           <FieldLabel>{field.label}</FieldLabel>

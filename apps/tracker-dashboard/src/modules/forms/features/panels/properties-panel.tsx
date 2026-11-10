@@ -34,7 +34,7 @@ export const PropertiesPanel = reatomComponent(function PropertiesPanel({
 }: PropertiesPanelProps) {
   const { t } = useTranslation();
 
-  const update = (patch: Partial<FormField>) => onUpdate(field.name, patch);
+  const update = (patch: Partial<FormField>) => onUpdate(field.field_id, patch);
 
   return (
     <Card className="min-h-[25rem]">

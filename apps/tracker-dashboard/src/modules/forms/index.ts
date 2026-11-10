@@ -1,36 +1,26 @@
 export { FormBuilder } from './features/builder/form-builder';
 export { FormBuilderPreview } from './features/preview/form-builder-preview';
-export { availableFormsAtom } from './models/available-forms';
 export {
-  availableFieldsAtom,
-  builderOutput,
-  formDefinition,
-  loadDefinition,
+  formBuilder,
+  type FormBuilderConfiguration,
+  type FormBuilderSession,
+} from './models/builder-session';
+export {
   addField,
   addRule,
-  commit,
-  fieldsAtom,
-  formIdAtom,
-  layoutAtom,
   moveField,
   removeField,
   placeField,
-  rulesAtom,
-  formNameAtom,
-  selectedFieldNameAtom,
-  rollback,
   selectField,
-  previewDataAtom,
   createRuleId,
 } from './models/builder-state';
-export { catalogAtom } from './models/field-catalog';
-export {
-  generateFormFromDomain,
-  generateJsonSchema,
-} from './models/schema-generator';
+export { generateFormFromDomain } from './models/schema-generator';
+export { UnavailableFormPreview } from './features/preview/unavailable-form-preview';
 export type {
   BuilderOutput,
+  FormPreviewResult,
   FieldKind,
+  ProjectFieldSchema,
   ProjectFieldDefinition,
   FormField,
   ValidationRule,
