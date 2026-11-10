@@ -8,3 +8,4 @@ export {
 } from './form-preview';
 export type { FormPreviewProps } from './form-preview';
 export { jsonFormsRenderers } from './register-renderers';
+export type { ImmediateJsonFormsChangeConfig } from './string-array-control';

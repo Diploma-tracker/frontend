@@ -3,6 +3,7 @@ import type {
   UISchemaElement,
 } from '@jsonforms/core';
 import {
+  and,
   isBooleanControl,
   isControl,
   isDateControl,
@@ -12,9 +13,11 @@ import {
   isNumberControl,
   isStringControl,
   rankWith,
+  schemaMatches,
   uiTypeIs,
 } from '@jsonforms/core';
 
+import { UiKitStringArrayControl } from './string-array-control';
 import {
   UiKitBooleanControl,
   UiKitDateControl,
@@ -58,4 +61,24 @@ export const jsonFormsRenderers: JsonFormsRendererRegistryEntry[] = [
   { tester: rankWith(3, isMultiLineControl), renderer: UiKitTextareaControl },
   { tester: rankWith(3, isBooleanControl), renderer: UiKitBooleanControl },
   { tester: rankWith(2, isStringControl), renderer: UiKitTextControl },
+  {
+    tester: rankWith(
+      4,
+      and(
+        isControl,
+        schemaMatches((schema) => {
+          const array =
+            schema.type === 'array' ||
+            (Array.isArray(schema.type) && schema.type.includes('array'));
+          return Boolean(
+            array &&
+            schema.items &&
+            !Array.isArray(schema.items) &&
+            schema.items.type === 'string',
+          );
+        }),
+      ),
+    ),
+    renderer: UiKitStringArrayControl,
+  },
 ];
