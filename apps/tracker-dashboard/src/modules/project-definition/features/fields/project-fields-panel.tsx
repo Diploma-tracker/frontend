@@ -27,10 +27,10 @@ import {
 import { cn } from '@repo/ui-kit/lib/utils';
 
 import {
-  AVAILABLE_FIELD_TYPES_BY_TYPE,
   PROJECT_FIELDS_DROPPABLE_ID,
   type ProjectField,
   fieldTypeLabelKeys,
+  projectFieldIcon,
   projectFieldsAtom,
   removeProjectFieldAction,
   selectProjectFieldAction,
@@ -42,11 +42,13 @@ interface ProjectFieldRowProps {
   isSelected: boolean;
 }
 
-function ProjectFieldRow({ field, isSelected }: ProjectFieldRowProps) {
+const ProjectFieldRow = reatomComponent(function ProjectFieldRow({
+  field,
+  isSelected,
+}: ProjectFieldRowProps) {
   const { t } = useTranslation();
 
-  const meta = AVAILABLE_FIELD_TYPES_BY_TYPE[field.type];
-  const Icon = meta.icon;
+  const Icon = projectFieldIcon(field.type);
 
   const {
     attributes,
@@ -82,10 +84,12 @@ function ProjectFieldRow({ field, isSelected }: ProjectFieldRowProps) {
 
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">
-          {field.name.trim() || t('projectDefinition.fields.untitled')}
+          {field.label.trim() || t('projectDefinition.fields.untitled')}
         </p>
         <p className="text-xs text-muted-foreground">
-          {t(fieldTypeLabelKeys[field.type])}
+          {fieldTypeLabelKeys[field.type]
+            ? t(fieldTypeLabelKeys[field.type]!)
+            : field.type}
         </p>
       </div>
 
@@ -104,7 +108,7 @@ function ProjectFieldRow({ field, isSelected }: ProjectFieldRowProps) {
       </Button>
     </div>
   );
-}
+});
 
 /**
  * Marks the gap a palette drag will drop the new field into, so the insertion

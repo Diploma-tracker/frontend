@@ -1,4 +1,6 @@
-export type ProjectFieldType = 'string' | 'number' | 'bool' | 'grade' | 'date';
+import type { ProjectRoleKind } from '@repo/api/project-definition/model';
+
+export type ProjectFieldType = string;
 
 /**
  * Type-specific field settings. The shape is driven by the field type's JSON
@@ -14,14 +16,15 @@ export type ProjectFieldSettings = Record<string, unknown>;
  */
 export interface ProjectDefinitionEntry {
   type: string;
-  name: string;
+  id: string;
+  label: string;
   settings?: ProjectFieldSettings;
 }
 
 export interface ProjectField {
   id: string;
   type: ProjectFieldType;
-  name: string;
+  label: string;
   settings: ProjectFieldSettings;
 }
 
@@ -30,17 +33,20 @@ export interface ProjectField {
  * slots available for this role in the project.
  */
 export interface ProjectRoleDefinitionEntry {
+  id: string;
+  kind: ProjectRoleKind;
   name: string;
   slots: number;
 }
 
 export interface ProjectRole {
   id: string;
+  kind: ProjectRoleKind;
   name: string;
   /** Slots available for the role in the project. Always >= 1. */
   slots: number;
-  /** Core roles always exist and can't be removed; only slots are editable. */
-  isCore: boolean;
+  /** Supplied by the backend; required roles cannot be removed. */
+  required: boolean;
 }
 
 export interface ProjectDefinitionOutput {
@@ -49,13 +55,9 @@ export interface ProjectDefinitionOutput {
   roles: ProjectRoleDefinitionEntry[];
 }
 
-export const PROJECT_FIELD_TYPES: ProjectFieldType[] = [
-  'string',
-  'number',
-  'bool',
-  'grade',
-  'date',
-];
-
-export const isProjectFieldType = (value: string): value is ProjectFieldType =>
-  PROJECT_FIELD_TYPES.includes(value as ProjectFieldType);
+export type ProjectDefinitionEditingData = Omit<
+  ProjectDefinitionOutput,
+  'roles'
+> & {
+  roles: Array<ProjectRoleDefinitionEntry & { required: boolean }>;
+};

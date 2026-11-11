@@ -1,21 +1,24 @@
-import { t } from '@/shared/utils/i18n';
-import { action, atom, computed, withAsyncData } from '@reatom/core';
-
-import { toast } from '@repo/ui-kit/components/common/floating/sonner';
+import { action, atom, computed } from '@reatom/core';
 
 import {
-  fetchProjectDefinition,
-  saveProjectDefinition,
-} from './project-definition-mock-api';
-import {
+  type ProjectDefinitionEditingData,
   type ProjectDefinitionEntry,
   type ProjectDefinitionOutput,
   type ProjectField,
   type ProjectFieldType,
   type ProjectRole,
   type ProjectRoleDefinitionEntry,
-  isProjectFieldType,
 } from './types';
+
+export const definitionReadOnlyAtom = atom(false, 'projectDefinition.readOnly');
+/** Explicit loads reset widget-local drafts, even when field values are unchanged. */
+export const projectDefinitionLoadVersionAtom = atom(
+  0,
+  'projectDefinition.loadVersion',
+);
+export const fieldDefaultSettingsAtom = atom<
+  Record<string, Record<string, unknown>>
+>({}, 'projectDefinition.defaults');
 
 export const projectDefinitionNameAtom = atom<string>(
   '',
@@ -77,21 +80,22 @@ export const selectedFieldAtom = computed(
 
 export const definitionOutputAtom = computed(
   (): ProjectDefinitionOutput => ({
-    name: projectDefinitionNameAtom().trim(),
+    name: projectDefinitionNameAtom(),
     fields: projectFieldsAtom().map<ProjectDefinitionEntry>((field) => {
       const entry: ProjectDefinitionEntry = {
         type: field.type,
-        name: field.name.trim(),
+        id: field.id,
+        label: field.label,
       };
 
-      if (Object.keys(field.settings).length > 0) {
-        entry.settings = { ...field.settings };
-      }
+      entry.settings = { ...field.settings };
 
       return entry;
     }),
     roles: projectRolesAtom().map<ProjectRoleDefinitionEntry>((role) => ({
-      name: role.name.trim(),
+      id: role.id,
+      kind: role.kind,
+      name: role.name,
       slots: role.slots,
     })),
   }),
@@ -99,14 +103,14 @@ export const definitionOutputAtom = computed(
 );
 
 /**
- * Lower-cased names used by more than one role. Kept as a set so both the
+ * Stable IDs used by more than one role. Kept as a set so both the
  * save-blocking flag and the per-row highlight read the same rule.
  */
-export const duplicateRoleNamesAtom = computed(() => {
+export const duplicateRoleIdsAtom = computed(() => {
   const counts = new Map<string, number>();
 
   for (const role of projectRolesAtom()) {
-    const name = role.name.trim().toLowerCase();
+    const name = role.id;
 
     if (name.length === 0) {
       continue;
@@ -118,69 +122,51 @@ export const duplicateRoleNamesAtom = computed(() => {
   return new Set(
     [...counts].filter(([, count]) => count > 1).map(([name]) => name),
   );
-}, 'projectDefinition.duplicateRoleNames');
+}, 'projectDefinition.duplicateRoleIds');
 
-export const hasDuplicateRoleNamesAtom = computed(
-  () => duplicateRoleNamesAtom().size > 0,
-  'projectDefinition.hasDuplicateRoleNames',
+export const hasDuplicateRoleIdsAtom = computed(
+  () => duplicateRoleIdsAtom().size > 0,
+  'projectDefinition.hasDuplicateRoleIds',
 );
 
 const entryToField = (entry: ProjectDefinitionEntry): ProjectField => ({
-  id: crypto.randomUUID(),
+  id: entry.id,
   type: entry.type as ProjectFieldType,
-  name: entry.name,
+  label: entry.label,
   settings: { ...entry.settings },
 });
 
-export const loadProjectDefinitionAction = action(async () => {
-  const snapshot = await fetchProjectDefinition();
-  const fields = snapshot.fields
-    .filter((entry) => isProjectFieldType(entry.type))
-    .map(entryToField);
+export const loadProjectDefinition = action(
+  (snapshot: ProjectDefinitionEditingData) => {
+    projectDefinitionLoadVersionAtom.set((version) => version + 1);
+    const fields = snapshot.fields.map(entryToField);
 
-  projectFieldsAtom.set(fields);
-  selectedFieldIdAtom.set(fields[0]?.id ?? null);
-  projectDefinitionNameAtom.set(snapshot.name);
-  projectRolesAtom.set(
-    snapshot.roles.map((role) => ({
-      id: crypto.randomUUID(),
-      name: role.name,
-      slots: Math.max(1, Math.round(role.slots)),
-      isCore: role.core,
-    })),
-  );
-
-  return snapshot;
-}, 'loadProjectDefinition').extend(withAsyncData({ status: true }));
-
-export const saveProjectDefinitionAction = action(async () => {
-  const definition = definitionOutputAtom();
-
-  // TODO: Replace with a real backend request; print the payload for now.
-  // eslint-disable-next-line no-console
-  console.log('[project-definition] save payload', definition);
-
-  try {
-    await saveProjectDefinition(definition);
-  } catch (error) {
-    toast.error(t('projectDefinition.toast.saveError'));
-    throw error;
-  }
-
-  toast.success(t('projectDefinition.toast.saveSuccess'));
-
-  return definition;
-}, 'saveProjectDefinition').extend(withAsyncData({ status: true }));
+    projectFieldsAtom.set(fields);
+    selectedFieldIdAtom.set(fields[0]?.id ?? null);
+    projectDefinitionNameAtom.set(snapshot.name);
+    projectRolesAtom.set(
+      snapshot.roles.map((role) => ({
+        id: role.id,
+        kind: role.kind,
+        name: role.name,
+        slots: role.slots,
+        required: role.required,
+      })),
+    );
+  },
+  'projectDefinition.load',
+);
 
 export const addProjectFieldAction = action(
   (type: ProjectFieldType, index?: number) => {
     const field: ProjectField = {
       id: crypto.randomUUID(),
       type,
-      name: '',
-      settings: {},
+      label: '',
+      settings: { ...fieldDefaultSettingsAtom()[type] },
     };
 
+    if (definitionReadOnlyAtom()) return field;
     projectFieldsAtom.set((fields) => {
       const insertAt =
         index === undefined ? -1 : Math.min(Math.max(index, 0), fields.length);
@@ -207,6 +193,7 @@ export const selectProjectFieldAction = action((id: string) => {
 
 export const updateProjectFieldAction = action(
   (id: string, patch: Partial<Omit<ProjectField, 'id'>>) => {
+    if (definitionReadOnlyAtom()) return;
     projectFieldsAtom.set((fields) =>
       fields.map((field) => (field.id === id ? { ...field, ...patch } : field)),
     );
@@ -215,6 +202,7 @@ export const updateProjectFieldAction = action(
 );
 
 export const removeProjectFieldAction = action((id: string) => {
+  if (definitionReadOnlyAtom()) return;
   const fields = projectFieldsAtom();
   const index = fields.findIndex((field) => field.id === id);
 
@@ -233,6 +221,7 @@ export const removeProjectFieldAction = action((id: string) => {
 
 export const reorderProjectFieldsAction = action(
   (activeId: string, overId: string) => {
+    if (definitionReadOnlyAtom()) return;
     projectFieldsAtom.set((fields) => {
       const from = fields.findIndex((field) => field.id === activeId);
       const to = fields.findIndex((field) => field.id === overId);
@@ -270,11 +259,13 @@ export const endProjectFieldDragAction = action((dropId: string | null) => {
 }, 'endProjectFieldDrag');
 
 export const addProjectRoleAction = action(() => {
+  if (definitionReadOnlyAtom()) return;
   const role: ProjectRole = {
     id: crypto.randomUUID(),
+    kind: 'custom',
     name: '',
     slots: 1,
-    isCore: false,
+    required: false,
   };
 
   projectRolesAtom.set((roles) => [...roles, role]);
@@ -282,6 +273,7 @@ export const addProjectRoleAction = action(() => {
 
 export const updateProjectRoleAction = action(
   (id: string, patch: Partial<Pick<ProjectRole, 'name' | 'slots'>>) => {
+    if (definitionReadOnlyAtom()) return;
     projectRolesAtom.set((roles) =>
       roles.map((role) => {
         if (role.id !== id) {
@@ -290,8 +282,7 @@ export const updateProjectRoleAction = action(
 
         const next: ProjectRole = {
           ...role,
-          // Core roles are permanent: only their slot count can change.
-          name: role.isCore ? role.name : (patch.name ?? role.name),
+          name: patch.name ?? role.name,
         };
 
         if (patch.slots !== undefined) {
@@ -308,9 +299,10 @@ export const updateProjectRoleAction = action(
 );
 
 export const removeProjectRoleAction = action((id: string) => {
+  if (definitionReadOnlyAtom()) return;
   const role = projectRolesAtom().find((item) => item.id === id);
 
-  if (!role || role.isCore) {
+  if (!role || role.required) {
     return;
   }
 

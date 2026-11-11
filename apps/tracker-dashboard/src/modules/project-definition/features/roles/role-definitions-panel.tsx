@@ -19,7 +19,7 @@ import {
 
 import {
   addProjectRoleAction,
-  duplicateRoleNamesAtom,
+  duplicateRoleIdsAtom,
   projectRolesAtom,
   removeProjectRoleAction,
   updateProjectRoleAction,
@@ -29,12 +29,12 @@ export const RoleDefinitionsPanel = reatomComponent(
   function RoleDefinitionsPanel() {
     const { t } = useTranslation();
     const roles = projectRolesAtom();
-    const duplicateNames = duplicateRoleNamesAtom();
+    const duplicateIds = duplicateRoleIdsAtom();
 
-    const isDuplicateName = (role: (typeof roles)[number]) => {
-      const key = role.name.trim().toLowerCase();
+    const isDuplicateId = (role: (typeof roles)[number]) => {
+      const key = role.id;
 
-      return key.length > 0 && duplicateNames.has(key);
+      return key.length > 0 && duplicateIds.has(key);
     };
 
     return (
@@ -48,7 +48,7 @@ export const RoleDefinitionsPanel = reatomComponent(
 
         <CardContent className="flex flex-col gap-3">
           {roles.map((role) => {
-            const isDuplicate = isDuplicateName(role);
+            const isDuplicate = isDuplicateId(role);
 
             return (
               <div
@@ -58,7 +58,6 @@ export const RoleDefinitionsPanel = reatomComponent(
                 <Input
                   className="min-w-40 flex-1"
                   value={role.name}
-                  disabled={role.isCore}
                   autoComplete="off"
                   aria-invalid={isDuplicate}
                   placeholder={t('projectDefinition.roles.namePlaceholder')}
@@ -87,19 +86,21 @@ export const RoleDefinitionsPanel = reatomComponent(
                   />
                 </div>
 
-                {role.isCore ? (
+                {role.required ? (
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <span
                         tabIndex={0}
-                        aria-label={t('projectDefinition.roles.coreTooltip')}
+                        aria-label={t(
+                          'projectDefinition.roles.requiredTooltip',
+                        )}
                         className="inline-flex size-9 shrink-0 cursor-default items-center justify-center text-destructive"
                       >
                         <AsteriskSimpleIcon weight="bold" className="size-3" />
                       </span>
                     </TooltipTrigger>
                     <TooltipContent>
-                      {t('projectDefinition.roles.coreTooltip')}
+                      {t('projectDefinition.roles.requiredTooltip')}
                     </TooltipContent>
                   </Tooltip>
                 ) : (
@@ -116,7 +117,7 @@ export const RoleDefinitionsPanel = reatomComponent(
 
                 {isDuplicate && (
                   <p className="w-full text-sm text-destructive">
-                    {t('projectDefinition.roles.duplicateName')}
+                    {t('designIntegration.duplicateRoleId')}
                   </p>
                 )}
               </div>

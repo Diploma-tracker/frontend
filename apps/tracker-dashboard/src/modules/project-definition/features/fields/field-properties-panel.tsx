@@ -1,4 +1,10 @@
-import { jsonFormsRenderers } from '@/shared/components/json-forms';
+import { useRef } from 'react';
+
+import {
+  type ImmediateJsonFormsChangeConfig,
+  createCustomAjv,
+  jsonFormsRenderers,
+} from '@/shared/components/json-forms';
 import { useTranslation } from '@/shared/utils/i18n';
 import { JsonForms } from '@jsonforms/react';
 import { reatomComponent } from '@reatom/react';
@@ -26,16 +32,25 @@ import {
 import {
   type ProjectFieldSettings,
   fieldTypeLabelKeys,
+  projectDefinitionLoadVersionAtom,
   projectFieldSettingsSchema,
   selectedFieldAtom,
   updateProjectFieldAction,
 } from '../../models';
+
+const settingsAjv = createCustomAjv();
 
 export const FieldPropertiesPanel = reatomComponent(
   function FieldPropertiesPanel() {
     const { t } = useTranslation();
 
     const field = selectedFieldAtom();
+    const loadVersion = projectDefinitionLoadVersionAtom();
+    const pendingImmediateSettings = useRef<{
+      fieldId: string;
+      loadVersion: number;
+      data: ProjectFieldSettings;
+    } | null>(null);
 
     if (!field) {
       return (
@@ -61,47 +76,93 @@ export const FieldPropertiesPanel = reatomComponent(
 
     const settingsSchema = projectFieldSettingsSchema(field.type);
 
+    const updateSettings = (data: unknown) => {
+      // Ignore delayed JSON Forms emissions from content replaced by Save/Discard.
+      if (loadVersion !== projectDefinitionLoadVersionAtom()) return;
+      // Preserve JSON Forms' emitted identity unless nullable normalization changes it.
+      let settings = (data as ProjectFieldSettings | undefined) ?? {};
+      for (const [key, schema] of Object.entries(
+        settingsSchema?.properties ?? {},
+      )) {
+        if (
+          settings[key] === undefined &&
+          Array.isArray(schema.type) &&
+          schema.type.includes('null')
+        ) {
+          settings = { ...settings, [key]: null };
+        }
+      }
+      if (settings !== field.settings)
+        updateProjectFieldAction(field.id, { settings });
+      return settings;
+    };
+
     return (
       <Card className="min-h-[25rem]">
         <CardHeader>
           <CardTitle>{t('projectDefinition.properties.title')}</CardTitle>
-          <CardDescription>{t(fieldTypeLabelKeys[field.type])}</CardDescription>
+          <CardDescription>
+            {fieldTypeLabelKeys[field.type]
+              ? t(fieldTypeLabelKeys[field.type]!)
+              : field.type}
+          </CardDescription>
         </CardHeader>
 
         <CardContent className="flex flex-col gap-4">
           <Field>
-            <FieldLabel htmlFor={`project-field-name-${field.id}`}>
-              {t('projectDefinition.properties.name.label')}
+            <FieldLabel htmlFor={`project-field-label-${field.id}`}>
+              {t('designIntegration.label')}
             </FieldLabel>
             <Input
-              id={`project-field-name-${field.id}`}
-              value={field.name}
-              placeholder={t('projectDefinition.properties.name.placeholder')}
-              autoComplete="off"
+              id={`project-field-label-${field.id}`}
+              value={field.label}
               onChange={(event) =>
                 updateProjectFieldAction(field.id, {
-                  name: event.target.value,
+                  label: event.target.value,
                 })
               }
             />
-            <FieldDescription>
-              {t('projectDefinition.properties.name.description')}
-            </FieldDescription>
           </Field>
 
           {settingsSchema ? (
             <>
               <JsonForms
+                key={`${loadVersion}:${field.id}`}
+                ajv={settingsAjv}
                 data={field.settings}
                 schema={settingsSchema}
                 renderers={jsonFormsRenderers}
-                validationMode="ValidateAndShow"
-                onChange={(state) =>
-                  updateProjectFieldAction(field.id, {
-                    settings:
-                      (state.data as ProjectFieldSettings | undefined) ?? {},
-                  })
+                config={
+                  {
+                    onImmediateChange: (data) => {
+                      const settings = updateSettings(data);
+                      if (settings)
+                        pendingImmediateSettings.current = {
+                          fieldId: field.id,
+                          loadVersion,
+                          data: settings,
+                        };
+                    },
+                  } satisfies ImmediateJsonFormsChangeConfig
                 }
+                validationMode="ValidateAndShow"
+                onChange={(state) => {
+                  const pending = pendingImmediateSettings.current;
+                  if (
+                    pending?.fieldId === field.id &&
+                    pending.loadVersion === loadVersion
+                  ) {
+                    // JSON Forms debounces notifications: an older echo must not
+                    // overwrite a newer synchronous tag addition/removal.
+                    if (
+                      JSON.stringify(state.data) !==
+                      JSON.stringify(pending.data)
+                    )
+                      return;
+                    pendingImmediateSettings.current = null;
+                  }
+                  updateSettings(state.data);
+                }}
               />
               <FieldDescription>
                 {t('projectDefinition.properties.settings.description')}

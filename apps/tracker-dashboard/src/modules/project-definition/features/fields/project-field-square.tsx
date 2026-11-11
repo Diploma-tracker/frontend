@@ -1,13 +1,14 @@
 import type { ComponentProps } from 'react';
 
 import { useTranslation } from '@/shared/utils/i18n';
+import { reatomComponent } from '@reatom/react';
 
 import { cn } from '@repo/ui-kit/lib/utils';
 
 import {
-  AVAILABLE_FIELD_TYPES_BY_TYPE,
   type ProjectFieldType,
   fieldTypeLabelKeys,
+  projectFieldIcon,
 } from '../../models';
 
 interface ProjectFieldSquareProps extends ComponentProps<'div'> {
@@ -26,7 +27,7 @@ export const PROJECT_FIELD_SQUARE_SIZE = 80;
  * cursor while it is being dragged. Presentational on purpose — the palette
  * puts the drag listeners on it, the drag overlay reuses it as the ghost.
  */
-export const ProjectFieldSquare = function ProjectFieldSquare({
+export const ProjectFieldSquare = reatomComponent(function ProjectFieldSquare({
   type,
   className,
   style,
@@ -34,7 +35,7 @@ export const ProjectFieldSquare = function ProjectFieldSquare({
 }: ProjectFieldSquareProps) {
   const { t } = useTranslation();
 
-  const Icon = AVAILABLE_FIELD_TYPES_BY_TYPE[type].icon;
+  const Icon = projectFieldIcon(type);
 
   return (
     <div
@@ -52,8 +53,8 @@ export const ProjectFieldSquare = function ProjectFieldSquare({
       <Icon className="size-5 shrink-0 text-muted-foreground" />
 
       <span className="line-clamp-2 text-xs leading-tight text-muted-foreground">
-        {t(fieldTypeLabelKeys[type])}
+        {fieldTypeLabelKeys[type] ? t(fieldTypeLabelKeys[type]) : type}
       </span>
     </div>
   );
-};
+});

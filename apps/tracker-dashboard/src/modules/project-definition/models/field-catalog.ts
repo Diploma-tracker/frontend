@@ -2,44 +2,52 @@ import type { ElementType } from 'react';
 
 import { k } from '@/shared/utils/i18n';
 import {
-  CalendarIcon,
-  CheckIcon,
+  CheckCircleIcon,
   HashIcon,
-  StarIcon,
+  MedalIcon,
+  PaperclipIcon,
   TextTIcon,
 } from '@phosphor-icons/react';
+import { atom, computed } from '@reatom/core';
+
+import type { ProjectFieldIcon } from '@repo/api/project-definition/model';
 
 import type { ProjectFieldType } from './types';
 
 export interface AvailableFieldType {
   type: ProjectFieldType;
-  icon: ElementType;
+  icon: ProjectFieldIcon;
 }
 
-/**
- * TODO: Replace with the set of premade/available fields returned by the
- * backend. Components must only rely on the `AvailableFieldType` contract so
- * that swapping the source is the only change needed.
- */
-const availableFieldTypes: AvailableFieldType[] = [
-  { type: 'string', icon: TextTIcon },
-  { type: 'number', icon: HashIcon },
-  { type: 'bool', icon: CheckIcon },
-  { type: 'grade', icon: StarIcon },
-  { type: 'date', icon: CalendarIcon },
-];
+/** Backend-owned availability and icon keys, supplied through editor configuration. */
+export const availableFieldTypesAtom = atom<readonly AvailableFieldType[]>(
+  [],
+  'projectDefinition.availableFieldTypes',
+);
 
-export const AVAILABLE_FIELD_TYPES_BY_TYPE: Record<
-  ProjectFieldType,
-  AvailableFieldType
-> = Object.fromEntries(
-  availableFieldTypes.map((entry) => [entry.type, entry]),
-) as Record<ProjectFieldType, AvailableFieldType>;
+const fieldTypesByType = computed(
+  () => new Map(availableFieldTypesAtom().map((entry) => [entry.type, entry])),
+  'projectDefinition.fieldTypesByType',
+);
+
+/** Only icon rendering is local; the backend chooses the icon for each type. */
+const fieldIcons: Record<ProjectFieldIcon, ElementType> = {
+  type: TextTIcon,
+  hash: HashIcon,
+  'check-circle': CheckCircleIcon,
+  paperclip: PaperclipIcon,
+  award: MedalIcon,
+};
+
+export const projectFieldIcon = (type: ProjectFieldType): ElementType => {
+  const icon = fieldTypesByType().get(type)?.icon;
+  return icon ? (fieldIcons[icon] ?? TextTIcon) : TextTIcon;
+};
 
 export const fieldTypeLabelKeys: Record<ProjectFieldType, string> = {
   string: k('projectDefinition.types.string'),
-  number: k('projectDefinition.types.number'),
+  integer: k('projectDefinition.types.number'),
   bool: k('projectDefinition.types.bool'),
   grade: k('projectDefinition.types.grade'),
-  date: k('projectDefinition.types.date'),
+  file: k('designIntegration.file'),
 };

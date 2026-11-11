@@ -12,9 +12,9 @@ import {
 import { cn } from '@repo/ui-kit/lib/utils';
 
 import {
-  PROJECT_FIELD_TYPES,
   type ProjectFieldType,
   addProjectFieldAction,
+  availableFieldTypesAtom,
   projectFieldDragId,
 } from '../../models';
 import { ProjectFieldSquare } from './project-field-square';
@@ -64,7 +64,7 @@ export const AvailableFieldsPanel = reatomComponent(
         </CardHeader>
 
         <CardContent className="grid grid-cols-3 justify-items-center gap-2">
-          {PROJECT_FIELD_TYPES.map((type) => (
+          {availableFieldTypesAtom().map(({ type }) => (
             <PaletteItem key={type} type={type} />
           ))}
         </CardContent>

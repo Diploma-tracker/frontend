@@ -1,7 +1,7 @@
+// Internal widget barrel. Host consumers use the explicit module-root facade.
 export {
-  PROJECT_FIELD_TYPES,
-  isProjectFieldType,
   type ProjectDefinitionEntry,
+  type ProjectDefinitionEditingData,
   type ProjectDefinitionOutput,
   type ProjectField,
   type ProjectFieldSettings,
@@ -11,12 +11,16 @@ export {
 } from './types';
 
 export {
-  AVAILABLE_FIELD_TYPES_BY_TYPE,
+  availableFieldTypesAtom,
+  projectFieldIcon,
   fieldTypeLabelKeys,
   type AvailableFieldType,
 } from './field-catalog';
 
-export { projectFieldSettingsSchema } from './project-field-settings';
+export {
+  projectFieldSettingsSchema,
+  fieldSettingsSchemasAtom,
+} from './project-field-settings';
 
 export {
   PROJECT_FIELDS_DROPPABLE_ID,
@@ -24,11 +28,14 @@ export {
   addProjectRoleAction,
   beginProjectFieldDragAction,
   definitionOutputAtom,
-  duplicateRoleNamesAtom,
+  duplicateRoleIdsAtom,
   endProjectFieldDragAction,
-  hasDuplicateRoleNamesAtom,
-  loadProjectDefinitionAction,
+  hasDuplicateRoleIdsAtom,
+  loadProjectDefinition,
+  definitionReadOnlyAtom,
+  fieldDefaultSettingsAtom,
   projectDefinitionNameAtom,
+  projectDefinitionLoadVersionAtom,
   projectFieldDragId,
   projectFieldDragSessionAtom,
   projectFieldDropSessionAtom,
@@ -37,7 +44,6 @@ export {
   removeProjectFieldAction,
   removeProjectRoleAction,
   reorderProjectFieldsAction,
-  saveProjectDefinitionAction,
   selectProjectFieldAction,
   selectedFieldAtom,
   selectedFieldIdAtom,
