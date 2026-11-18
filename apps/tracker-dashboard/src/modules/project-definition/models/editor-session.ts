@@ -1,30 +1,21 @@
-import type { JsonSchema } from '@jsonforms/core';
 import { action } from '@reatom/core';
 
 import {
-  type AvailableFieldType,
-  availableFieldTypesAtom,
-} from './field-catalog';
-import {
   definitionOutputAtom,
   definitionReadOnlyAtom,
-  fieldDefaultSettingsAtom,
   loadProjectDefinition,
-  projectFieldDragSessionAtom,
-  projectFieldDropSessionAtom,
-} from './project-definition-model';
-import { fieldSettingsSchemasAtom } from './project-field-settings';
+} from './editor-state';
+import { configureFieldCatalog } from './field-catalog';
+import { resetProjectFieldDrag } from './field-dnd';
 import type {
   ProjectDefinitionEditingData,
   ProjectDefinitionOutput,
-  ProjectFieldSettings,
+  ProjectFieldTypeDescriptor,
 } from './types';
 
 export interface ProjectDefinitionEditorConfiguration {
   readOnly: boolean;
-  settingsSchemas: Record<string, JsonSchema | null>;
-  defaultSettings: Record<string, ProjectFieldSettings>;
-  fieldTypes: readonly AvailableFieldType[];
+  fieldTypes: readonly ProjectFieldTypeDescriptor[];
 }
 
 export interface ProjectDefinitionEditorSession {
@@ -36,8 +27,7 @@ export interface ProjectDefinitionEditorSession {
 }
 
 const load = action((content: ProjectDefinitionEditingData) => {
-  projectFieldDragSessionAtom.set(null);
-  projectFieldDropSessionAtom.set(null);
+  resetProjectFieldDrag();
   loadProjectDefinition(content);
 }, 'projectDefinitionEditor.load');
 
@@ -46,17 +36,13 @@ export const projectDefinitionEditor: ProjectDefinitionEditorSession = {
   load,
   configure: action((configuration: ProjectDefinitionEditorConfiguration) => {
     definitionReadOnlyAtom.set(configuration.readOnly);
-    fieldSettingsSchemasAtom.set(configuration.settingsSchemas);
-    fieldDefaultSettingsAtom.set(configuration.defaultSettings);
-    availableFieldTypesAtom.set(configuration.fieldTypes);
+    configureFieldCatalog(configuration.fieldTypes);
   }, 'projectDefinitionEditor.configure'),
-  collect: () => definitionOutputAtom(),
+  collect: () => structuredClone(definitionOutputAtom()),
   isReadOnly: () => definitionReadOnlyAtom(),
   reset: action(() => {
     definitionReadOnlyAtom.set(true);
-    fieldSettingsSchemasAtom.set({});
-    fieldDefaultSettingsAtom.set({});
-    availableFieldTypesAtom.set([]);
+    configureFieldCatalog([]);
     load({ name: '', fields: [], roles: [] });
   }, 'projectDefinitionEditor.reset'),
 };

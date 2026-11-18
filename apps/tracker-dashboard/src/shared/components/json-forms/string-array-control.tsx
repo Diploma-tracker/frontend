@@ -28,11 +28,9 @@ export const UiKitStringArrayControl = withJsonFormsControlProps(
       path,
       handleChange,
       errors,
-      schema,
       required,
       config,
     } = props;
-    const nullable = Array.isArray(schema.type) && schema.type.includes('null');
     return (
       <Field orientation="vertical" data-invalid={errors ? true : undefined}>
         <FieldLabel>{required ? `${label} *` : label}</FieldLabel>
@@ -43,7 +41,7 @@ export const UiKitStringArrayControl = withJsonFormsControlProps(
           value={Array.isArray(data) ? data : emptyTags}
           removeLabel={(value) => t('common.removeTag', { value })}
           onValueChange={(values) => {
-            const next = values.length === 0 && nullable ? null : values;
+            const next = values.length === 0 && !required ? undefined : values;
             const onImmediateChange = (
               config as ImmediateJsonFormsChangeConfig | undefined
             )?.onImmediateChange;

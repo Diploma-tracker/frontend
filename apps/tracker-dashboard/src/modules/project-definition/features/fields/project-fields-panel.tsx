@@ -29,13 +29,16 @@ import { cn } from '@repo/ui-kit/lib/utils';
 import {
   PROJECT_FIELDS_DROPPABLE_ID,
   type ProjectField,
-  fieldTypeLabelKeys,
-  projectFieldIcon,
+  getProjectFieldType,
   projectFieldsAtom,
   removeProjectFieldAction,
   selectProjectFieldAction,
   selectedFieldIdAtom,
 } from '../../models';
+import {
+  fieldTypeLabelKeys,
+  projectFieldIcon,
+} from './field-type-presentation';
 
 interface ProjectFieldRowProps {
   field: ProjectField;
@@ -48,29 +51,39 @@ const ProjectFieldRow = reatomComponent(function ProjectFieldRow({
 }: ProjectFieldRowProps) {
   const { t } = useTranslation();
 
-  const Icon = projectFieldIcon(field.type);
+  const Icon = projectFieldIcon(getProjectFieldType(field.type)?.icon);
+  const labelKey = fieldTypeLabelKeys[field.type];
 
   const {
     attributes,
     listeners,
     setNodeRef,
+    setActivatorNodeRef,
     transform,
     transition,
     isDragging,
   } = useSortable({ id: field.id, data: { source: 'fields' } });
+
+  const title = field.label.trim() || t('projectDefinition.fields.untitled');
+  const handleSelect = () => {
+    selectProjectFieldAction(field.id);
+  };
+  const handleRemove = () => {
+    removeProjectFieldAction(field.id);
+  };
 
   return (
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
-        'flex cursor-pointer items-center gap-2 rounded-lg border p-3 transition-colors',
+        'flex min-w-0 items-center gap-2 rounded-lg border p-3 transition-colors',
         isSelected ? 'border-primary bg-primary/5' : 'hover:bg-accent/50',
         isDragging && 'opacity-40',
       )}
-      onClick={() => selectProjectFieldAction(field.id)}
     >
       <button
+        ref={setActivatorNodeRef}
         type="button"
         className="cursor-grab touch-none text-muted-foreground transition-colors hover:text-foreground active:cursor-grabbing"
         aria-label={t('projectDefinition.fields.actions.dragHandle')}
@@ -80,18 +93,24 @@ const ProjectFieldRow = reatomComponent(function ProjectFieldRow({
         <DotsSixVerticalIcon className="size-4" />
       </button>
 
-      <Icon className="size-4 shrink-0 text-muted-foreground" />
-
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">
-          {field.label.trim() || t('projectDefinition.fields.untitled')}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {fieldTypeLabelKeys[field.type]
-            ? t(fieldTypeLabelKeys[field.type]!)
-            : field.type}
-        </p>
-      </div>
+      <Button
+        type="button"
+        variant="ghost"
+        className="h-auto min-w-0 flex-1 justify-start gap-2 p-0 text-left"
+        aria-label={t('projectDefinition.fields.actions.select', {
+          name: title,
+        })}
+        aria-pressed={isSelected}
+        onClick={handleSelect}
+      >
+        <Icon className="size-4 shrink-0 text-muted-foreground" />
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate text-sm font-medium">{title}</span>
+          <span className="text-xs text-muted-foreground">
+            {labelKey ? t(labelKey) : field.type}
+          </span>
+        </span>
+      </Button>
 
       <Button
         type="button"
@@ -99,10 +118,7 @@ const ProjectFieldRow = reatomComponent(function ProjectFieldRow({
         size="icon-sm"
         intent="destructive"
         aria-label={t('projectDefinition.fields.actions.remove')}
-        onClick={(event) => {
-          event.stopPropagation();
-          removeProjectFieldAction(field.id);
-        }}
+        onClick={handleRemove}
       >
         <TrashIcon />
       </Button>
@@ -200,7 +216,7 @@ export const ProjectFieldsPanel = reatomComponent(
     const items = useMemo(() => fields.map((field) => field.id), [fields]);
 
     return (
-      <Card className="min-h-[25rem]">
+      <Card className="min-w-0 xl:min-h-[25rem]">
         <CardHeader>
           <CardTitle>{t('projectDefinition.fields.title')}</CardTitle>
         </CardHeader>

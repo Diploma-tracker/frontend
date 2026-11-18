@@ -3,33 +3,28 @@ export {
   type ProjectDefinitionEditorConfiguration,
   type ProjectDefinitionEditorSession,
 } from './models/editor-session';
-export {
-  type ProjectDefinitionEntry,
-  type ProjectDefinitionEditingData,
-  type ProjectDefinitionOutput,
-  type ProjectField,
-  type ProjectFieldSettings,
-  type ProjectFieldType,
-  type ProjectRole,
-  type ProjectRoleDefinitionEntry,
+export type {
+  ProjectDefinitionEntry,
+  ProjectDefinitionEditingData,
+  ProjectDefinitionOutput,
+  ProjectField,
+  ProjectFieldSettings,
+  ProjectFieldType,
+  ProjectFieldTypeDescriptor,
+  ProjectRole,
+  ProjectRoleDefinitionEntry,
 } from './models/types';
 export {
-  fieldTypeLabelKeys,
-  type AvailableFieldType,
-} from './models/field-catalog';
-export {
-  PROJECT_FIELDS_DROPPABLE_ID,
   addProjectFieldAction,
-  addProjectRoleAction,
-  beginProjectFieldDragAction,
-  endProjectFieldDragAction,
-  projectFieldDragId,
+  createProjectField,
   removeProjectFieldAction,
-  removeProjectRoleAction,
   reorderProjectFieldsAction,
   selectProjectFieldAction,
   updateProjectFieldAction,
+} from './models/field-actions';
+export {
+  addProjectRoleAction,
+  removeProjectRoleAction,
   updateProjectRoleAction,
-  type ProjectFieldDragSession,
-} from './models/project-definition-model';
+} from './models/role-actions';
 export { ProjectDefinitionEditor } from './features/editor';

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ChangeEvent, useState } from 'react';
 
 import { createPaletteAnchorModifier } from '@/shared/components/dnd/palette-anchor-modifier';
 import { createPaletteCollisionDetection } from '@/shared/components/dnd/palette-collision';
@@ -15,13 +15,18 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { reatomComponent } from '@reatom/react';
 
-import { FieldLabel } from '@repo/ui-kit/components/common/form/field';
+import {
+  Field,
+  FieldError,
+  FieldLabel,
+} from '@repo/ui-kit/components/common/form/field';
 import { Input } from '@repo/ui-kit/components/common/form/input';
 
 import {
   PROJECT_FIELDS_DROPPABLE_ID,
   addProjectFieldAction,
   beginProjectFieldDragAction,
+  createProjectField,
   definitionReadOnlyAtom,
   endProjectFieldDragAction,
   hasDuplicateRoleIdsAtom,
@@ -30,6 +35,7 @@ import {
   projectFieldsAtom,
   projectRolesAtom,
   reorderProjectFieldsAction,
+  setProjectDefinitionNameAction,
 } from '../../models';
 import {
   AvailableFieldsPanel,
@@ -63,6 +69,16 @@ export const ProjectDefinitionEditor = reatomComponent(
       roles.some((role) => !role.name.trim());
     const isNameInvalid = isNameTouched && !name.trim();
     const hasDuplicateRoleIds = hasDuplicateRoleIdsAtom();
+    const readOnly = definitionReadOnlyAtom();
+    const showDuplicateRoleWarning =
+      !hasUnnamedFieldsOrRoles && hasDuplicateRoleIds;
+
+    const handleNameChange = (event: ChangeEvent<HTMLInputElement>) => {
+      setProjectDefinitionNameAction(event.target.value);
+    };
+    const handleNameBlur = () => {
+      setIsNameTouched(true);
+    };
 
     const sensors = useSensors(
       useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -98,21 +114,17 @@ export const ProjectDefinitionEditor = reatomComponent(
       }
 
       if (session.source === 'palette') {
-        if (over.id === PROJECT_FIELDS_DROPPABLE_ID) {
-          const field = addProjectFieldAction(session.type);
-          endProjectFieldDragAction(field.id);
-          return;
-        }
-
-        const index = fields.findIndex((field) => field.id === over.id);
-
+        const index =
+          over.id === PROJECT_FIELDS_DROPPABLE_ID
+            ? undefined
+            : fields.findIndex((field) => field.id === over.id);
         if (index === -1) {
           endProjectFieldDragAction(null);
           return;
         }
-
-        const field = addProjectFieldAction(session.type, index);
-        endProjectFieldDragAction(field.id);
+        const field = createProjectField(session.type);
+        const placed = field ? addProjectFieldAction(field, index) : null;
+        endProjectFieldDragAction(placed?.id ?? null);
         return;
       }
 
@@ -131,14 +143,17 @@ export const ProjectDefinitionEditor = reatomComponent(
 
     return (
       <fieldset
-        disabled={definitionReadOnlyAtom()}
-        className="flex flex-col gap-6"
-        inert={definitionReadOnlyAtom()}
+        disabled={readOnly}
+        className="flex min-w-0 flex-col gap-6"
+        inert={readOnly}
       >
         <h1 className="sr-only">{t('projectDefinition.title')}</h1>
 
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="grid w-full max-w-xl gap-1.5">
+          <Field
+            className="max-w-xl min-w-0 gap-1.5"
+            data-invalid={isNameInvalid || undefined}
+          >
             <FieldLabel htmlFor="project-definition-name">
               {t('projectDefinition.name.label')}
               <span aria-hidden className="text-destructive">
@@ -146,34 +161,27 @@ export const ProjectDefinitionEditor = reatomComponent(
               </span>
             </FieldLabel>
 
-            {
-              <Input
-                id="project-definition-name"
-                value={name}
-                placeholder={t('projectDefinition.name.placeholder')}
-                autoComplete="off"
-                maxLength={120}
-                className="h-11 text-lg font-semibold"
-                aria-invalid={isNameInvalid || undefined}
-                aria-describedby={
-                  isNameInvalid ? 'project-definition-name-error' : undefined
-                }
-                onChange={(event) =>
-                  projectDefinitionNameAtom.set(event.target.value)
-                }
-                onBlur={() => setIsNameTouched(true)}
-              />
-            }
+            <Input
+              id="project-definition-name"
+              value={name}
+              placeholder={t('projectDefinition.name.placeholder')}
+              autoComplete="off"
+              maxLength={120}
+              className="h-11 text-lg font-semibold"
+              aria-invalid={isNameInvalid || undefined}
+              aria-describedby={
+                isNameInvalid ? 'project-definition-name-error' : undefined
+              }
+              onChange={handleNameChange}
+              onBlur={handleNameBlur}
+            />
 
             {isNameInvalid && (
-              <p
-                id="project-definition-name-error"
-                className="text-sm text-destructive"
-              >
+              <FieldError id="project-definition-name-error">
                 {t('projectDefinition.name.required')}
-              </p>
+              </FieldError>
             )}
-          </div>
+          </Field>
 
           <div className="flex items-center gap-3">
             {hasUnnamedFieldsOrRoles && (
@@ -182,7 +190,7 @@ export const ProjectDefinitionEditor = reatomComponent(
               </p>
             )}
 
-            {!hasUnnamedFieldsOrRoles && hasDuplicateRoleIds && (
+            {showDuplicateRoleWarning && (
               <p className="text-sm text-destructive">
                 {t('designIntegration.duplicateRoleId')}
               </p>
@@ -190,28 +198,26 @@ export const ProjectDefinitionEditor = reatomComponent(
           </div>
         </div>
 
-        {
-          <DndContext
-            sensors={sensors}
-            collisionDetection={collisionDetection}
-            modifiers={[paletteAnchorModifier]}
-            onDragStart={handleDragStart}
-            onDragEnd={handleDragEnd}
-            onDragCancel={handleDragCancel}
-          >
-            <div className="grid grid-cols-[320px_minmax(0,1fr)_340px] items-start gap-6">
-              <AvailableFieldsPanel />
-              <ProjectFieldsPanel />
-              <FieldPropertiesPanel />
+        <DndContext
+          sensors={sensors}
+          collisionDetection={collisionDetection}
+          modifiers={[paletteAnchorModifier]}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
+          onDragCancel={handleDragCancel}
+        >
+          <div className="grid min-w-0 grid-cols-1 items-start gap-6 xl:grid-cols-[320px_minmax(0,1fr)_340px]">
+            <AvailableFieldsPanel />
+            <ProjectFieldsPanel />
+            <FieldPropertiesPanel />
 
-              <div className="col-start-2 row-start-2">
-                <RoleDefinitionsPanel />
-              </div>
+            <div className="min-w-0 xl:col-start-2 xl:row-start-2">
+              <RoleDefinitionsPanel />
             </div>
+          </div>
 
-            <ProjectFieldsDragOverlay />
-          </DndContext>
-        }
+          <ProjectFieldsDragOverlay />
+        </DndContext>
       </fieldset>
     );
   },

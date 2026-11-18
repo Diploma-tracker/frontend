@@ -1,4 +1,9 @@
-import type { ProjectRoleKind } from '@repo/api/project-definition/model';
+import type { JsonSchema } from '@jsonforms/core';
+
+import type {
+  ProjectFieldIcon,
+  ProjectRoleKind,
+} from '@repo/api/project-definition/model';
 
 export type ProjectFieldType = string;
 
@@ -8,6 +13,15 @@ export type ProjectFieldType = string;
  * editor renders the matching controls from the schema alone.
  */
 export type ProjectFieldSettings = Record<string, unknown>;
+
+export interface ProjectFieldTypeDescriptor {
+  type: ProjectFieldType;
+  icon: ProjectFieldIcon;
+  /** Null can legitimately mean the type has no editable settings. */
+  settingsSchema: JsonSchema | null;
+  /** Null means unavailable; {} is a valid default. */
+  defaultSettings: ProjectFieldSettings | null;
+}
 
 /**
  * Entry of the project definition as it is sent to the backend: settings live

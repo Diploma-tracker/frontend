@@ -5,11 +5,11 @@ import { reatomComponent } from '@reatom/react';
 
 import { cn } from '@repo/ui-kit/lib/utils';
 
+import { type ProjectFieldType, getProjectFieldType } from '../../models';
 import {
-  type ProjectFieldType,
   fieldTypeLabelKeys,
   projectFieldIcon,
-} from '../../models';
+} from './field-type-presentation';
 
 interface ProjectFieldSquareProps extends ComponentProps<'div'> {
   type: ProjectFieldType;
@@ -35,7 +35,8 @@ export const ProjectFieldSquare = reatomComponent(function ProjectFieldSquare({
 }: ProjectFieldSquareProps) {
   const { t } = useTranslation();
 
-  const Icon = projectFieldIcon(type);
+  const Icon = projectFieldIcon(getProjectFieldType(type)?.icon);
+  const labelKey = fieldTypeLabelKeys[type];
 
   return (
     <div
@@ -53,7 +54,7 @@ export const ProjectFieldSquare = reatomComponent(function ProjectFieldSquare({
       <Icon className="size-5 shrink-0 text-muted-foreground" />
 
       <span className="line-clamp-2 text-xs leading-tight text-muted-foreground">
-        {fieldTypeLabelKeys[type] ? t(fieldTypeLabelKeys[type]) : type}
+        {labelKey ? t(labelKey) : type}
       </span>
     </div>
   );

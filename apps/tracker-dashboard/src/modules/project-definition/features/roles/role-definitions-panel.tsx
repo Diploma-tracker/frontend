@@ -1,14 +1,8 @@
 import { useTranslation } from '@/shared/utils/i18n';
-import { AsteriskSimpleIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react';
+import { PlusIcon } from '@phosphor-icons/react';
 import { reatomComponent } from '@reatom/react';
 
 import { Button } from '@repo/ui-kit/components/common/data-display/button';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@repo/ui-kit/components/common/floating/tooltip';
-import { Input } from '@repo/ui-kit/components/common/form/input';
 import {
   Card,
   CardContent,
@@ -21,116 +15,37 @@ import {
   addProjectRoleAction,
   duplicateRoleIdsAtom,
   projectRolesAtom,
-  removeProjectRoleAction,
-  updateProjectRoleAction,
 } from '../../models';
+import { ProjectRoleRow } from './project-role-row';
 
 export const RoleDefinitionsPanel = reatomComponent(
   function RoleDefinitionsPanel() {
     const { t } = useTranslation();
     const roles = projectRolesAtom();
     const duplicateIds = duplicateRoleIdsAtom();
-
-    const isDuplicateId = (role: (typeof roles)[number]) => {
-      const key = role.id;
-
-      return key.length > 0 && duplicateIds.has(key);
+    const handleAddRole = () => {
+      addProjectRoleAction();
     };
 
     return (
-      <Card>
+      <Card className="min-w-0">
         <CardHeader>
           <CardTitle>{t('projectDefinition.roles.title')}</CardTitle>
           <CardDescription>
             {t('projectDefinition.roles.description')}
           </CardDescription>
         </CardHeader>
-
         <CardContent className="flex flex-col gap-3">
-          {roles.map((role) => {
-            const isDuplicate = isDuplicateId(role);
-
-            return (
-              <div
-                key={role.id}
-                className="flex flex-wrap items-center gap-3 rounded-md border p-3"
-              >
-                <Input
-                  className="min-w-40 flex-1"
-                  value={role.name}
-                  autoComplete="off"
-                  aria-invalid={isDuplicate}
-                  placeholder={t('projectDefinition.roles.namePlaceholder')}
-                  onChange={(event) =>
-                    updateProjectRoleAction(role.id, {
-                      name: event.target.value,
-                    })
-                  }
-                />
-
-                <div className="flex items-center gap-2">
-                  <span className="text-sm whitespace-nowrap text-muted-foreground">
-                    {t('projectDefinition.roles.slotsLabel')}
-                  </span>
-                  <Input
-                    type="number"
-                    min={1}
-                    step={1}
-                    className="w-20"
-                    value={role.slots}
-                    onChange={(event) =>
-                      updateProjectRoleAction(role.id, {
-                        slots: Number(event.target.value),
-                      })
-                    }
-                  />
-                </div>
-
-                {role.required ? (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span
-                        tabIndex={0}
-                        aria-label={t(
-                          'projectDefinition.roles.requiredTooltip',
-                        )}
-                        className="inline-flex size-9 shrink-0 cursor-default items-center justify-center text-destructive"
-                      >
-                        <AsteriskSimpleIcon weight="bold" className="size-3" />
-                      </span>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      {t('projectDefinition.roles.requiredTooltip')}
-                    </TooltipContent>
-                  </Tooltip>
-                ) : (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t('projectDefinition.roles.remove')}
-                    onClick={() => removeProjectRoleAction(role.id)}
-                  >
-                    <TrashIcon />
-                  </Button>
-                )}
-
-                {isDuplicate && (
-                  <p className="w-full text-sm text-destructive">
-                    {t('designIntegration.duplicateRoleId')}
-                  </p>
-                )}
-              </div>
-            );
-          })}
-
+          {roles.map((role) => (
+            <ProjectRoleRow
+              key={role.id}
+              role={role}
+              isDuplicate={duplicateIds.has(role.id)}
+            />
+          ))}
           <div>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => addProjectRoleAction()}
-            >
-              <PlusIcon />
+            <Button type="button" variant="outline" onClick={handleAddRole}>
+              <PlusIcon data-icon="inline-start" />
               {t('projectDefinition.roles.add')}
             </Button>
           </div>
