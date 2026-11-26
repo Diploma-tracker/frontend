@@ -14,16 +14,11 @@ export const preprocessActions = <TData>(
     const link = newAction.link;
 
     newAction.action = async (state: TData) => {
-      try {
-        if (link) {
-          const route = link(state);
-          router.navigate(route);
-        } else if (originalAction) {
-          await originalAction(state);
-        }
-        newAction.onSuccess?.(state);
-      } catch (error) {
-        newAction.onError?.(state, error);
+      if (link) {
+        const route = link(state);
+        await router.navigate(route);
+      } else if (originalAction) {
+        await originalAction(state);
       }
     };
 

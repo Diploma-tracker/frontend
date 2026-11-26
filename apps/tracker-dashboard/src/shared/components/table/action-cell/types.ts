@@ -2,6 +2,13 @@ import type { ReactNode } from 'react';
 
 export type ActionVatiant = 'default' | 'destructive';
 
+export interface ActionNotifications {
+  pending: ReactNode;
+  success?: ReactNode;
+  error: (error: unknown) => ReactNode;
+  description?: ReactNode;
+}
+
 export interface Action<TData> {
   key: string;
   label?: ReactNode;
@@ -15,13 +22,12 @@ export interface Action<TData> {
   };
   onSuccess?: (state: TData) => void;
   onError?: (state: TData, error: unknown) => void;
+  notifications?: ActionNotifications | ((state: TData) => ActionNotifications);
   modal?: {
     title: ReactNode;
     description?: ReactNode;
     confirmLabel?: ReactNode;
     cancelLabel?: ReactNode;
-    // If true, the confirmation button will show a loading state while the action is being executed.
-    enablePendingState?: boolean;
   };
 }
 
@@ -35,4 +41,5 @@ export interface ActionColumnOptions {
 export type ActionCellTriggerProps<TData> = {
   actions: Action<TData>[];
   actionOnSelects: Record<string, () => void>;
+  pendingActions: Record<string, boolean>;
 };

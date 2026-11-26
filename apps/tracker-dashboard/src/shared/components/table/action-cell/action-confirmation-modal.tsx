@@ -1,8 +1,5 @@
-import { useState } from 'react';
-
 import { ConfirmationModal } from '@/shared/components';
 
-import { DEFAULT_MODAL_PARAMS } from './constants';
 import type { Action } from './types';
 import { actionToButton } from './utils';
 
@@ -11,6 +8,7 @@ interface ActionConfirmationModalProps<TData> {
   state: TData;
   open: boolean;
   onOpenChange: (value: boolean) => void;
+  isPending: boolean;
 }
 
 export const ActionConfirmationModal = <TData,>({
@@ -18,19 +16,12 @@ export const ActionConfirmationModal = <TData,>({
   state,
   open,
   onOpenChange,
+  isPending,
 }: ActionConfirmationModalProps<TData>) => {
-  const modal = { ...DEFAULT_MODAL_PARAMS, ...action.modal };
-  const [isPending, setIsPending] = useState(false);
+  const modal = action.modal;
 
   const handleConfirm = async () => {
-    if (!modal?.enablePendingState) {
-      await action.action?.(state);
-      onOpenChange(false);
-      return;
-    }
-    setIsPending(true);
     await action.action?.(state);
-    setIsPending(false);
     onOpenChange(false);
   };
 

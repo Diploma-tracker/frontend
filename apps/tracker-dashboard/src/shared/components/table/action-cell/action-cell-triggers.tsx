@@ -14,6 +14,7 @@ import { actionToButton } from './utils';
 export const ActionCellDropdown = <TData,>({
   actions,
   actionOnSelects,
+  pendingActions,
 }: ActionCellTriggerProps<TData>) => {
   return (
     <DropdownMenu>
@@ -27,6 +28,7 @@ export const ActionCellDropdown = <TData,>({
           <DropdownMenuItem
             key={key}
             variant={variant}
+            disabled={pendingActions[key]}
             onSelect={() => actionOnSelects[key]?.()}
           >
             {label}
@@ -40,6 +42,7 @@ export const ActionCellDropdown = <TData,>({
 export const ActionCellButton = <TData,>({
   actions,
   actionOnSelects,
+  pendingActions,
 }: ActionCellTriggerProps<TData>) => {
   const action = actions[0];
   if (!action) return null;
@@ -54,6 +57,7 @@ export const ActionCellButton = <TData,>({
   return (
     <Button
       {...actionToButton(variant, !!icon)}
+      disabled={pendingActions[key]}
       onClick={() => actionOnSelects[key]?.()}
     >
       {renderLabel()}
