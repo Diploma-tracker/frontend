@@ -28,3 +28,4 @@ export {
   updateProjectRoleAction,
 } from './models/role-actions';
 export { ProjectDefinitionEditor } from './features/editor';
+export { projectFieldIcon } from './features/fields/field-type-presentation';

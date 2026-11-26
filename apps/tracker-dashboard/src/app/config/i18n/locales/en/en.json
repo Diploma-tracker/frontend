@@ -34,14 +34,10 @@
     "deleteForm": "Delete form",
     "deleteFormConfirm": "Delete this form locally? BPMN references will need to be updated before publication. Save the definition to persist this change.",
     "duplicateRoleId": "Role IDs must be unique.",
-    "listSettingsHint": "Enter one value per line. Leave empty for no restriction.",
     "missingReference": "This reference does not exist in the current definition.",
     "file": "File",
     "label": "Display label",
     "roleKey": "Role key",
-    "publish": "Publish",
-    "retryPublish": "Retry publication",
-    "cancelPublication": "Cancel publication",
     "discardDescription": "Restore the last saved content in every editor tab? This does not cancel a publication.",
     "loading": "Loading definition…",
     "publishing": "Publishing… Editing is locked.",
@@ -54,6 +50,8 @@
     "notFound": "This definition or publication was not found.",
     "error": "The operation could not be completed. Your unsaved edits have not been discarded.",
     "reloadConfirm": "Reloading will replace unsaved local edits. Continue?",
+    "trackingError": "Could not refresh the definition state. Your local changes are preserved.",
+    "remoteChanged": "This definition changed on the server. Reload to use its latest saved content.",
     "reload": "Reload server draft",
     "previewError": "Field preview is unavailable. Check field settings before publishing.",
     "leaveTitle": "Unsaved definition changes",
@@ -64,8 +62,6 @@
     "open": "Open definition"
   },
   "design": {
-    "draft": "Draft",
-    "available": "Available",
     "formName": "Form name",
     "createForm": "Create form",
     "untitledForm": "Untitled form",
@@ -95,6 +91,8 @@
     "process": "Process"
   },
   "common": {
+    "tagsInputHint": "Type a value and press Enter. Leaving the input also adds it.",
+    "removeTag": "Remove {{value}}",
     "confirm": {
       "cancel": "Cancel",
       "proceed": "Confirm",
@@ -207,6 +205,7 @@
       "noFields": "Place fields on the canvas first."
     },
     "preview": {
+      "unavailable": "Preview unavailable: one or more field schemas are missing. You can still edit the form.",
       "emptyTitle": "Form is empty",
       "emptyDescription": "Switch to the Build tab and place some fields first.",
       "submit": "Submit",
@@ -1042,6 +1041,7 @@
       "untitled": "Untitled field",
       "actions": {
         "dragHandle": "Drag to reorder",
+        "select": "Select {{name}}",
         "remove": "Remove field"
       }
     },
@@ -1064,6 +1064,7 @@
     },
     "available": {
       "title": "Available field types",
+      "unavailable": "Some field types are unavailable because their default settings could not be loaded. Reload to try again.",
       "description": "Premade field types the backend operates with. Drag one onto the fields list, or click it, to add a field."
     },
     "roles": {
@@ -1072,6 +1073,8 @@
       "add": "Add role",
       "remove": "Remove role",
       "namePlaceholder": "Role name",
+      "nameLabel": "Role name",
+      "untitled": "Untitled role",
       "slotsLabel": "Slots",
       "requiredTooltip": "Required role — cannot be removed",
       "duplicateName": "Role names must be unique"

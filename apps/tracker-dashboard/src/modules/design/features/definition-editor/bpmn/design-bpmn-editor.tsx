@@ -13,7 +13,8 @@ import { reatomComponent } from '@reatom/react';
 
 import { cn } from '@repo/ui-kit/lib/utils';
 
-import { INNER_PADDING } from './design-layout';
+import { designReadOnlyAtom } from '../../../models/definition-editor/editor-session';
+import { INNER_PADDING } from '../workspace/design-layout';
 
 /**
  * The BPMN canvas area of the design page. Kept mounted across tabs so the
@@ -25,7 +26,7 @@ export const DesignBpmnEditor = reatomComponent(function DesignBpmnEditor() {
 
   return (
     <div
-      inert={!isActive}
+      inert={!isActive || designReadOnlyAtom()}
       aria-hidden={!isActive}
       className="relative h-full w-full overflow-hidden"
     >

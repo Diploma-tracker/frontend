@@ -1,9 +1,8 @@
-import type { ElementType } from 'react';
-
 import { k } from '@/shared/utils/i18n';
 import {
   CheckCircleIcon,
   HashIcon,
+  type Icon,
   MedalIcon,
   PaperclipIcon,
   TextTIcon,
@@ -11,16 +10,15 @@ import {
 
 import type { ProjectFieldIcon } from '@repo/api/project-definition/model';
 
-const icons: Record<ProjectFieldIcon, ElementType> = {
+const icons: Record<ProjectFieldIcon, Icon> = {
   type: TextTIcon,
   hash: HashIcon,
   'check-circle': CheckCircleIcon,
   paperclip: PaperclipIcon,
   award: MedalIcon,
 };
-export const projectFieldIcon = (
-  icon: ProjectFieldIcon | undefined,
-): ElementType => (icon ? (icons[icon] ?? TextTIcon) : TextTIcon);
+export const projectFieldIcon = (icon: ProjectFieldIcon | undefined): Icon =>
+  icon ? (icons[icon] ?? TextTIcon) : TextTIcon;
 export const fieldTypeLabelKeys: Readonly<Record<string, string | undefined>> =
   {
     string: k('projectDefinition.types.string'),

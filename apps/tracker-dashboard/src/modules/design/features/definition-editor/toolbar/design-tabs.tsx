@@ -4,10 +4,11 @@ import { reatomComponent } from '@reatom/react';
 import { Button } from '@repo/ui-kit/components/common/data-display/button';
 
 import {
+  type DesignTab,
   activeTabPathAtom,
   designTabs,
   setActiveTab,
-} from '../models/design-model';
+} from '../../../models/definition-editor/editor-navigation';
 
 interface DesignTabsProps {
   embedded?: boolean;
@@ -22,6 +23,28 @@ export const DesignTabs = reatomComponent(function DesignTabs({
   const path = activeTabPathAtom();
   const { t } = useTranslation();
 
+  const renderTab = ({ id, name, icon: Icon }: DesignTab) => {
+    const isActive = path[0] === id;
+
+    return (
+      <Button
+        key={id}
+        variant={isActive ? 'default' : 'ghost'}
+        size="sm"
+        aria-pressed={isActive}
+        aria-label={t(name)}
+        onClick={() => setActiveTab(id)}
+      >
+        {Icon && <Icon aria-hidden="true" />}
+        <span
+          className={embedded && allowInline ? 'hidden lg:inline' : undefined}
+        >
+          {t(name)}
+        </span>
+      </Button>
+    );
+  };
+
   return (
     <nav
       aria-label={t('sidebar.nav.design')}
@@ -31,29 +54,7 @@ export const DesignTabs = reatomComponent(function DesignTabs({
           : 'flex items-center gap-1 rounded-xl border bg-background/95 p-1 shadow-sm backdrop-blur'
       }
     >
-      {designTabs.map(({ id, name, icon: Icon }) => {
-        const isActive = path[0] === id;
-
-        return (
-          <Button
-            key={id}
-            variant={isActive ? 'default' : 'ghost'}
-            size="sm"
-            aria-pressed={isActive}
-            aria-label={t(name)}
-            onClick={() => setActiveTab(id)}
-          >
-            {Icon && <Icon aria-hidden="true" />}
-            <span
-              className={
-                embedded && allowInline ? 'hidden lg:inline' : undefined
-              }
-            >
-              {t(name)}
-            </span>
-          </Button>
-        );
-      })}
+      {designTabs.map(renderTab)}
     </nav>
   );
 });

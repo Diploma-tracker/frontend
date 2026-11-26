@@ -1,4 +1,4 @@
-import { action, atom, computed } from '@reatom/core';
+import { action, atom, computed, isDeepEqual } from '@reatom/core';
 
 import type {
   ProjectDefinitionEditingData,
@@ -42,7 +42,7 @@ const fieldsOutput = computed(
     ),
   'projectDefinition.fieldsOutput',
 );
-const rolesOutput = computed(
+export const rolesOutput = computed(
   () =>
     projectRolesAtom().map<ProjectRoleDefinitionEntry>(
       ({ id, kind, name, slots }) => ({ id, kind, name, slots }),
@@ -56,6 +56,26 @@ export const definitionOutputAtom = computed<ProjectDefinitionOutput>(
     roles: rolesOutput(),
   }),
   'projectDefinition.output',
+);
+
+const savedDefinitionAtom = atom<ProjectDefinitionOutput | null>(
+  null,
+  'projectDefinition.saved',
+);
+const fieldsChanged = computed(
+  () => !isDeepEqual(fieldsOutput(), savedDefinitionAtom()?.fields ?? []),
+  'projectDefinition.fieldsChanged',
+);
+const rolesChanged = computed(
+  () => !isDeepEqual(rolesOutput(), savedDefinitionAtom()?.roles ?? []),
+  'projectDefinition.rolesChanged',
+);
+export const definitionHasChanges = computed(
+  () =>
+    projectDefinitionNameAtom() !== (savedDefinitionAtom()?.name ?? '') ||
+    fieldsChanged() ||
+    rolesChanged(),
+  'projectDefinition.hasChanges',
 );
 
 export const setProjectDefinitionNameAction = action((name: string) => {
@@ -77,6 +97,7 @@ export const loadProjectDefinition = action(
     projectFieldsAtom.set(fields);
     projectRolesAtom.set(snapshot.roles.map((role) => ({ ...role })));
     selectedFieldIdAtom.set(fields[0]?.id ?? null);
+    savedDefinitionAtom.set(structuredClone(definitionOutputAtom()));
   },
   'projectDefinition.load',
 );

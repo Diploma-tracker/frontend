@@ -248,29 +248,39 @@ export const removeRule = (ruleId: string): void => {
 // Derived output
 // ---------------------------------------------------------------------------
 
-/** Collect live editing data with the same unplacement semantics as local Apply. */
-export const collectFormData = (): FormDefinition => {
-  const placed = new Set(layoutAtom().flat());
+const placedFieldIds = computed(
+  () => new Set(layoutAtom().flat()),
+  'formBuilder.placedFieldIds',
+);
+export const placedFields = computed(
+  () => fieldsAtom().filter((field) => placedFieldIds().has(field.field_id)),
+  'formBuilder.placedFields',
+);
+export const placedRules = computed(() => {
+  const placed = placedFieldIds();
   const unplaced = new Set(
     fieldsAtom()
       .filter((field) => !placed.has(field.field_id))
       .map((field) => field.field_id),
   );
-  return {
-    id: formIdAtom(),
-    name: formNameAtom(),
-    fields: fieldsAtom().filter((field) => placed.has(field.field_id)),
-    validation_rules: unplaced.size
-      ? rulesAtom()
-          .map((rule) => ({
-            ...rule,
-            field_ids: rule.field_ids.filter((id) => !unplaced.has(id)),
-          }))
-          .filter((rule) => rule.field_ids.length >= 2)
-      : rulesAtom(),
-    ui: layoutAtom(),
-  };
-};
+  return unplaced.size
+    ? rulesAtom()
+        .map((rule) => ({
+          ...rule,
+          field_ids: rule.field_ids.filter((id) => !unplaced.has(id)),
+        }))
+        .filter((rule) => rule.field_ids.length >= 2)
+    : rulesAtom();
+}, 'formBuilder.placedRules');
+
+/** Collect live editing data with the same unplacement semantics as local Apply. */
+export const collectFormData = (): FormDefinition => ({
+  id: formIdAtom(),
+  name: formNameAtom(),
+  fields: placedFields(),
+  validation_rules: placedRules(),
+  ui: layoutAtom(),
+});
 
 export const formDefinition = computed<FormDefinition>(
   () => collectFormData(),

@@ -15,6 +15,7 @@ export {
   createRuleId,
 } from './models/builder-state';
 export { generateFormFromDomain } from './models/schema-generator';
+export { sameFormContent } from './models/form-content';
 export { UnavailableFormPreview } from './features/preview/unavailable-form-preview';
 export type {
   BuilderOutput,

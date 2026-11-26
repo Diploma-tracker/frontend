@@ -1,4 +1,3 @@
-import { isActiveAtom } from '@/modules/bpmn-editor';
 import { k } from '@/shared/utils/i18n';
 import {
   FlowArrowIcon,
@@ -57,8 +56,8 @@ const normalizePath = (path: string[]): string[] => {
     const tab = findTab(siblings, id);
     if (!tab) break;
     normalized.push(tab.id);
-    if (!tab.subTabs) break;
-    siblings = tab.subTabs;
+    siblings = tab.subTabs ?? [];
+    if (siblings.length === 0) break;
   }
 
   let currentTabs = siblings;
@@ -96,5 +95,4 @@ export const setActiveTab = action((...path: string[]) => {
 
   activeTabPathAtom.set(nextPath);
   if (nextPath[0]) rememberedPaths.set(nextPath[0], [...nextPath]);
-  isActiveAtom.set(nextPath[0] === 'bpmn');
 }, 'design.setActiveTab');

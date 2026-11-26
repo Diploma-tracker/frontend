@@ -152,7 +152,7 @@ export const BpmnCanvas = reatomComponent(function BpmnCanvas() {
 
     disposers.push(
       service.onDiagramChanged(() => {
-        if (imported) bpmnChangesAtom.set((value) => value + 1);
+        if (imported) bpmnChangesAtom.set(service.canUndo() ? 1 : 0);
         refreshStageState();
         setUndoRedoState(service.canUndo(), service.canRedo());
       }),

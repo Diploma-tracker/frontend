@@ -1,1 +1,1 @@
-export * from './design-page';
+export { DesignPage } from './definition-editor/workspace/design-page';

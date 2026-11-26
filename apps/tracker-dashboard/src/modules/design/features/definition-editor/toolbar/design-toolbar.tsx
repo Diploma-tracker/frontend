@@ -7,7 +7,8 @@ import { reatomComponent } from '@reatom/react';
 
 import { Separator } from '@repo/ui-kit/components/common/layout/separator';
 
-import { activeTabPathAtom } from '../models/design-model';
+import { activeTabPathAtom } from '../../../models/definition-editor/editor-navigation';
+import { designReadOnlyAtom } from '../../../models/definition-editor/editor-session';
 import { DesignActions } from './design-actions';
 import { DesignTabs } from './design-tabs';
 
@@ -23,7 +24,10 @@ export const DesignToolbar = reatomComponent(function DesignToolbar() {
     <div className="grid h-12 w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 rounded-xl border bg-background/95 px-2 py-1 shadow-sm backdrop-blur">
       <div className="flex min-w-0 items-center gap-1">
         {isBpmn && (
-          <div className="hidden items-center gap-1 md:flex">
+          <div
+            inert={designReadOnlyAtom()}
+            className="hidden items-center gap-1 md:flex"
+          >
             <BpmnHistoryActions />
             <Separator
               orientation="vertical"
