@@ -1,3 +1,7 @@
+import { useId } from 'react';
+
+import { useTranslation } from '@/shared/utils/i18n';
+
 import {
   Pagination,
   PaginationContent,
@@ -7,6 +11,13 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@repo/ui-kit/components/common/data-display/pagination';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@repo/ui-kit/components/common/form/select';
 
 export interface PaginationEllipsisConfig {
   /** Minimum number of total pages before ellipsing is applied */
@@ -70,6 +81,9 @@ export interface TablePaginationProps {
   totalPages: number;
   onPageChange: (page: number) => void;
   ellipsis?: Partial<PaginationEllipsisConfig>;
+  pageSize?: number;
+  onPageSizeChange?: (pageSize: number) => void;
+  pageSizeOptions?: readonly number[];
 }
 
 export function TablePagination({
@@ -77,50 +91,87 @@ export function TablePagination({
   totalPages,
   onPageChange,
   ellipsis,
+  pageSize,
+  onPageSizeChange,
+  pageSizeOptions = [10, 20, 50, 100],
 }: TablePaginationProps) {
-  if (totalPages <= 1) return null;
+  const { t } = useTranslation();
+  const pageSizeId = useId();
+  const showPageSize = pageSize !== undefined && onPageSizeChange !== undefined;
+
+  const handlePageSizeChange = (value: string) => {
+    onPageSizeChange?.(Number(value));
+  };
+
+  if (totalPages <= 1 && !showPageSize) return null;
 
   const ellipsisConfig = { ...DEFAULT_ELLIPSIS_CONFIG, ...ellipsis };
   const pages = buildPageRange(page, totalPages, ellipsisConfig);
 
   return (
-    <Pagination>
-      <PaginationContent>
-        <PaginationItem>
-          <PaginationPrevious
-            aria-disabled={page <= 1}
-            className={page <= 1 ? 'pointer-events-none opacity-50' : ''}
-            onClick={() => onPageChange(page - 1)}
-          />
-        </PaginationItem>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      {showPageSize && (
+        <div className="flex items-center gap-2">
+          <label htmlFor={pageSizeId} className="text-sm">
+            {t('common.pageSize')}
+          </label>
 
-        {pages.map((p, i) =>
-          p === 'ellipsis' ? (
-            <PaginationItem key={`ellipsis-${i}`}>
-              <PaginationEllipsis />
-            </PaginationItem>
-          ) : (
-            <PaginationItem key={p}>
-              <PaginationLink
-                isActive={p === page}
-                onClick={() => onPageChange(p)}
-              >
-                {p}
-              </PaginationLink>
-            </PaginationItem>
-          ),
-        )}
+          <Select value={String(pageSize)} onValueChange={handlePageSizeChange}>
+            <SelectTrigger id={pageSizeId}>
+              <SelectValue />
+            </SelectTrigger>
 
-        <PaginationItem>
-          <PaginationNext
-            aria-disabled={page >= totalPages}
-            className={
-              page >= totalPages ? 'pointer-events-none opacity-50' : ''
-            }
-            onClick={() => onPageChange(page + 1)}
-          />
-        </PaginationItem>
-      </PaginationContent>
-    </Pagination>
+            <SelectContent>
+              {pageSizeOptions.map((size) => (
+                <SelectItem key={size} value={String(size)}>
+                  {size}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+
+      {totalPages > 1 && (
+        <Pagination className={showPageSize ? 'mx-0 w-auto' : undefined}>
+          <PaginationContent>
+            <PaginationItem>
+              <PaginationPrevious
+                aria-disabled={page <= 1}
+                className={page <= 1 ? 'pointer-events-none opacity-50' : ''}
+                onClick={() => onPageChange(page - 1)}
+              />
+            </PaginationItem>
+
+            {pages.map((p, i) =>
+              p === 'ellipsis' ? (
+                <PaginationItem key={`ellipsis-${i}`}>
+                  <PaginationEllipsis />
+                </PaginationItem>
+              ) : (
+                <PaginationItem key={p}>
+                  <PaginationLink
+                    isActive={p === page}
+                    onClick={() => onPageChange(p)}
+                  >
+                    {p}
+                  </PaginationLink>
+                </PaginationItem>
+              ),
+            )}
+
+            <PaginationItem>
+              <PaginationNext
+                aria-disabled={page >= totalPages}
+                className={
+                  page >= totalPages ? 'pointer-events-none opacity-50' : ''
+                }
+                onClick={() => onPageChange(page + 1)}
+              />
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
+      )}
+    </div>
   );
 }
