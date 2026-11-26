@@ -91,6 +91,7 @@
     "process": "Процес"
   },
   "common": {
+    "pageSize": "Рядків на сторінці",
     "tagsInputHint": "Введіть значення та натисніть Enter. Вихід із поля також додає його.",
     "removeTag": "Видалити {{value}}",
     "confirm": {

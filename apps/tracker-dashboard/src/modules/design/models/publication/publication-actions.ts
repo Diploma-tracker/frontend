@@ -20,7 +20,7 @@ interface CancelDefinitionInput {
   publicationId: string;
 }
 
-class PublicationRequestError extends Error {
+export class PublicationRequestError extends Error {
   readonly definitionId: string;
   readonly detail: ApiError;
 

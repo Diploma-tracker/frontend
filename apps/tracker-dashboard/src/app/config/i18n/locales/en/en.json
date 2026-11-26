@@ -91,6 +91,7 @@
     "process": "Process"
   },
   "common": {
+    "pageSize": "Rows per page",
     "tagsInputHint": "Type a value and press Enter. Leaving the input also adds it.",
     "removeTag": "Remove {{value}}",
     "confirm": {
