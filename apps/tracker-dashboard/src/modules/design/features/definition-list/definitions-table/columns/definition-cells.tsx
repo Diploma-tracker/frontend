@@ -1,6 +1,6 @@
 import { useTranslation } from '@/shared/utils/i18n';
 
-import type { ProjectDefinitionSummary } from '@repo/api/project-definition/model';
+import type { ProjectDefinitionSummary } from '@repo/api/model';
 import { Badge } from '@repo/ui-kit/components/common/data-display/badge';
 
 const statusPresentation = {
@@ -9,7 +9,7 @@ const statusPresentation = {
   HAS_EDITS: { label: 'definitionList.hasEdits', intent: 'draft' },
   NO_EDITS: { label: 'definitionList.noEdits', intent: 'success' },
 } as const satisfies Record<
-  ProjectDefinitionSummary['editing_status'],
+  ProjectDefinitionSummary['editingStatus'],
   { label: string; intent: string }
 >;
 
@@ -19,11 +19,11 @@ export function DefinitionStatus({
   definition: ProjectDefinitionSummary;
 }) {
   const { t } = useTranslation();
-  const presentation = statusPresentation[definition.editing_status];
-  const lastErrorCode = definition.publication?.last_error_code;
+  const presentation = statusPresentation[definition.editingStatus];
+  const lastErrorCode = definition.publication?.lastErrorCode;
   let label: string = presentation.label;
   if (
-    definition.editing_status === 'PUBLISHING' &&
+    definition.editingStatus === 'PUBLISHING' &&
     definition.publication?.status === 'WAITING_RETRY'
   ) {
     label = 'definitionList.waitingRetry';
@@ -36,7 +36,7 @@ export function DefinitionStatus({
         </Badge>
       </span>
 
-      {definition.editing_status === 'FAILED' && lastErrorCode && (
+      {definition.editingStatus === 'FAILED' && lastErrorCode && (
         <p className="text-sm text-destructive">{lastErrorCode}</p>
       )}
     </div>

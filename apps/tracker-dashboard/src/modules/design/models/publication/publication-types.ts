@@ -1,7 +1,7 @@
 import type {
   ProjectDefinitionDraftDTO,
   ProjectDefinitionSummary,
-} from '@repo/api/project-definition/model';
+} from '@repo/api/model';
 
 export type PublicationStatus =
   | 'PUBLISHING'
@@ -28,6 +28,6 @@ export const draftCoordinatesMatch = (
   draft: ProjectDefinitionDraftDTO,
   state: ProjectDefinitionSummary,
 ): boolean =>
-  draft.metadata.draft_id === state.draft_id &&
+  draft.metadata.draftId === state.draftId &&
   draft.metadata.revision === state.revision &&
-  draft.metadata.base_version === state.current_version;
+  draft.metadata.baseVersion === state.currentVersion;

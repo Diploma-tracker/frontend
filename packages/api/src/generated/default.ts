@@ -15,7 +15,3 @@ import { orvalCustomInstance } from '../orval/mutator';
 export const healthHealthCheck = () => {
   return orvalCustomInstance<HealthResponse>({ url: `/health`, method: 'GET' });
 };
-
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;

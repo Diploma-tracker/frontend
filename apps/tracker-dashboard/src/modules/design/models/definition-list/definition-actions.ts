@@ -31,14 +31,14 @@ export const createDefinitionFromList = action(
 export const publishDefinitionRow = action(
   async (id: string): Promise<void> => {
     const row = definitionListAtom()?.items.find(
-      (item) => item.definition_id === id,
+      (item) => item.definitionId === id,
     );
 
     if (
       !definitionListActiveAtom() ||
       !row ||
       publicationRequestPending() ||
-      (row.draft_state !== 'EDITABLE' && row.editing_status !== 'FAILED')
+      (row.draftState !== 'EDITABLE' && row.editingStatus !== 'FAILED')
     ) {
       return;
     }
@@ -47,7 +47,7 @@ export const publishDefinitionRow = action(
       await wrap(
         publishDefinition({
           definitionId: id,
-          draftId: row.draft_id,
+          draftId: row.draftId,
           expectedRevision: row.revision,
         }),
       );
@@ -62,9 +62,9 @@ export const publishDefinitionRow = action(
 export const cancelDefinitionRow = action(
   async (id: string, expectedPublicationId?: string): Promise<void> => {
     const row = definitionListAtom()?.items.find(
-      (item) => item.definition_id === id,
+      (item) => item.definitionId === id,
     );
-    const publicationId = expectedPublicationId ?? row?.pending_publication_id;
+    const publicationId = expectedPublicationId ?? row?.pendingPublicationId;
 
     if (
       !definitionListActiveAtom() ||

@@ -1,30 +1,30 @@
 # Architecture
 
-## Internal structure
+| Path                         | Responsibility                                                 |
+| ---------------------------- | -------------------------------------------------------------- |
+| `src/api/`                   | HTTP, authentication, `ApiResponse<T>` and error normalization |
+| `src/orval/mutator.ts`       | Request/response key conversion for generated endpoints        |
+| `src/generated/`             | Generated endpoints and models; never edit manually            |
+| `src/types/`, `src/utils/`   | Shared contracts and conversion helpers                        |
+| `src/sdk/post-with-files.ts` | Unused legacy upload helper; read its warning before reuse     |
 
-| Path                   | Responsibility                                                           |
-| ---------------------- | ------------------------------------------------------------------------ |
-| `src/api/`             | `IApiClient`, `ApiResponse<T>`, `ApiError`, and the shared Axios adapter |
-| `src/generated/`       | Orval-generated endpoint groups and models; never edit manually          |
-| `src/orval/mutator.ts` | Routes generated requests through the shared `API` instance              |
-| `src/sdk/`             | Handwritten multi-request workflows, including init/upload/commit        |
-| `src/types/`           | Handwritten contracts not owned by the generator                         |
-| `src/utils/`           | Internal transformation helpers                                          |
+## Contracts
 
-The shared adapter maps outgoing camelCase keys to snake_case and incoming keys
-back to camelCase. Generation adds matching camelCase model aliases.
+- Generated DTOs use camelCase; HTTP payloads use backend field names.
+- OpenAPI `x-preserve-keys: true` marks an opaque value: its entire subtree keeps
+  original keys. The containing DTO field still changes case.
+- `additionalProperties` identifies dictionaries: their keys stay unchanged,
+  while typed values can still be converted.
+- Each generated function passes fixed conversion rules to the Orval mutator.
+  Direct `API.request()` calls do not convert keys.
 
-## Public entry points
+## Generation and exports
 
-Exports resolve to TypeScript source; this package has no build step.
+One Orval configuration generates all tags. TypeScript AST processing adds
+`Raw*` wire types, camelCase aliases and opaque markers. Output is formatted and
+type-checked in a temporary directory before replacing `src/generated`.
+Removed endpoints disappear; consumers must adapt to the current contract.
 
-- `@repo/api`: `API`, HTTP contracts, endpoint namespaces, and selected model types.
-- `@repo/api/types`: handwritten contracts.
-- `@repo/api/model`: generated model types.
-- Endpoint groups: `auth`, `iam`, `allocation-round`, `supervision-application`,
-  `thesis-defense-session`, and `bachelor-thesis` under `@repo/api/`.
-- `@repo/api/bachelor-thesis-process`: SDK facade over generated process endpoints.
-
-Prefer narrow subpath imports. Keep `package.json#exports` and the root barrel
-consistent with intentional public APIs; adapter, mutator, and utility files
-remain internal.
+Public imports are defined in [`package.json#exports`](../package.json).
+Use endpoint subpaths, `@repo/api/model` for generated types, and
+`@repo/api/types` for handwritten types. Exports resolve to source; no build is needed.

@@ -50,8 +50,8 @@ export const loadEditorCatalog = action(
     return response.data.fields.map((field) => ({
       type: field.name,
       icon: field.icon,
-      settingsSchema: (field.settings_schema ?? null) as JsonSchema | null,
-      defaultSettings: field.default_settings,
+      settingsSchema: (field.settingsSchema ?? null) as JsonSchema | null,
+      defaultSettings: field.defaultSettings,
     }));
   },
   'design.loadEditorCatalog',
@@ -81,7 +81,7 @@ export const refreshFieldPreviews = action(
       previewProjectFields({
         fields: fields.map(({ id, type, settings }) => ({
           id,
-          type_name: type,
+          typeName: type,
           settings,
         })),
       }),

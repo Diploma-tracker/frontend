@@ -18,16 +18,17 @@
     "./iam": "./src/generated/iam.ts",
     "./allocation-round": "./src/generated/allocation-round.ts",
     "./supervision-application": "./src/generated/supervision-application.ts",
-    "./thesis-defense-session": "./src/generated/thesis-defense-session.ts",
-    "./bachelor-thesis-process": "./src/sdk/bachelor-thesis-process.ts",
-    "./bachelor-thesis": "./src/generated/bachelor-thesis.ts"
+    "./project-defense-session": "./src/generated/project-defense-session.ts",
+    "./project-definition": "./src/generated/project-definition.ts",
+    "./project": "./src/generated/project.ts"
   },
   "devDependencies": {
     "@repo/code-tools-config": "workspace:*",
     "@types/lodash": "^4.17.24",
     "dotenv-cli": "^8.0.0",
     "orval": "^8.8.1",
-    "prettier": "^3.7.4"
+    "prettier": "^3.7.4",
+    "typescript": "5.9.2"
   },
   "dependencies": {
     "axios": "^1.15.1",

@@ -2,19 +2,20 @@
 
 Run from the repository root.
 
-| Command                                | Purpose                                       |
-| -------------------------------------- | --------------------------------------------- |
-| `pnpm --filter @repo/api generate`     | Regenerate from the configured backend schema |
-| `pnpm generate`                        | Generate and format through the root workflow |
-| `pnpm --filter @repo/api format:check` | Check package formatting, including docs      |
-| `pnpm --filter @repo/api format`       | Format the package                            |
+| Command                                | Purpose                                     |
+| -------------------------------------- | ------------------------------------------- |
+| `pnpm generate`                        | Generate API clients and format the package |
+| `pnpm --filter @repo/api generate`     | Generate, format and validate client output |
+| `pnpm --filter @repo/api format:check` | Check package formatting                    |
+
+Schema input is configured through [environment variables](environment.md).
+Fix contracts in backend OpenAPI and generation behavior in the generator,
+not in `src/generated/`.
 
 ## Validation
 
-Run `format:check`, then affected consumer type checks/tests and the root build
-after API changes. Generation needs a reachable compatible schema; do not run
-it solely to validate documentation.
+After code or contract changes, run package formatting, affected consumer type
+checks/tests, and `pnpm build`. Generation validates its own output, not consumers.
+There are no package-local lint, test or build scripts.
 
-There are no package-local lint, type-check, build, or test scripts. Validate
-runtime and contract changes through consumers rather than assuming the root
-tasks check this package independently.
+For documentation-only changes, run `format:check`; do not regenerate clients.

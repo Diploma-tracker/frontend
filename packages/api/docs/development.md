@@ -18,7 +18,8 @@ API.removeToken();
 ```
 
 Generated endpoints return `ApiResponse<T>`; check `response.ok` before reading
-`data`. See [conventions](conventions.md) for SDK failure behavior.
+`data`. Use generated endpoints for camelCase conversion; direct `API.request()`
+uses wire data unchanged.
 
 ## Regeneration
 
@@ -35,12 +36,6 @@ then generate:
 pnpm generate
 ```
 
-`generate.mjs` downloads the schema, patches the backend security scheme, clears
-`src/generated/`, runs Orval, removes the temporary schema, and adds camelCase
-model aliases. `orval.config.ts` controls tag grouping and the shared mutator.
-Root `pnpm generate` also formats the result; the package's `generate` script
-does not.
-
-Change generator behavior in these configuration files rather than patching
-output. Regeneration replaces generated files: review the diff and run affected
-consumer checks. Do not regenerate for unrelated formatting changes.
+Generation accepts a schema URL or local OpenAPI file. It generates, formats and
+validates temporary output before replacing the client. On failure, existing files
+remain unchanged. Review the diff and run [consumer checks](commands.md#validation).

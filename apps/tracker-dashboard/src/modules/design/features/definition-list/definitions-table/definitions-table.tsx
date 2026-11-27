@@ -5,7 +5,7 @@ import {
 import { useTranslation } from '@/shared/utils/i18n';
 import { reatomComponent } from '@reatom/react';
 
-import type { ProjectDefinitionSummary } from '@repo/api/project-definition/model';
+import type { ProjectDefinitionSummary } from '@repo/api/model';
 
 import {
   definitionListAtom,
@@ -19,7 +19,7 @@ export const DefinitionsTable = reatomComponent(function DefinitionsTable() {
   const tableDataConfig: TableDataConfig<ProjectDefinitionSummary> = {
     data: data?.items ?? [],
     dataStatus: projectDefinitionList.status(),
-    getRowId: (row) => row.definition_id,
+    getRowId: (row) => row.definitionId,
     numberOfLoadingLines: projectDefinitionList.filter().pageSize,
   };
   return (

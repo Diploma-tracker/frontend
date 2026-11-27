@@ -10,11 +10,11 @@ import {
 } from '@reatom/core';
 
 import type { ApiError } from '@repo/api';
+import type { PaginatedProjectDefinitionsDTO } from '@repo/api/model';
 import {
   createProjectDefinition,
   listProjectDefinitions,
 } from '@repo/api/project-definition';
-import type { PaginatedProjectDefinitionsDTO } from '@repo/api/project-definition/model';
 
 import { definitionPublicationStatesAtom } from '../publication/publication-tracking';
 
@@ -36,7 +36,7 @@ export const projectDefinitionList = asyncList<
       const response = await wrap(
         listProjectDefinitions({
           page: filters.page,
-          page_size: filters.pageSize,
+          pageSize: filters.pageSize,
         }),
       );
 
@@ -59,7 +59,7 @@ export const definitionListAtom = computed(() => {
 
   const observations = definitionPublicationStatesAtom();
   const items = data.items.map(
-    (row) => observations[row.definition_id]?.state ?? row,
+    (row) => observations[row.definitionId]?.state ?? row,
   );
 
   return { ...data, items };
@@ -73,7 +73,7 @@ export const createDefinitionRequest = action(
       throw new DefinitionRequestError(response.error);
     }
 
-    return response.data.definition_id;
+    return response.data.definitionId;
   },
   'design.list.createRequest',
 ).extend(withAsync({ parseError }), withAbort('manual'));

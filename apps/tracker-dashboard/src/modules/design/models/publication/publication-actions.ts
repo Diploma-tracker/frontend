@@ -2,11 +2,11 @@ import { networkError } from '@/shared/api/network-error';
 import { action, isAbort, withAbort, withAsync, wrap } from '@reatom/core';
 
 import type { ApiError, ApiResponse } from '@repo/api';
+import type { PublicationOutcome } from '@repo/api/model';
 import {
   projectsProjectDefinitionsDefinitionIdPublicationsPublicationIdCancelCancelProjectDefinitionPublication as cancelPublication,
   publishProjectDefinition,
 } from '@repo/api/project-definition';
-import type { PublicationOutcome } from '@repo/api/project-definition/model';
 
 import { refreshDefinitionStates } from './publication-tracking';
 
@@ -50,8 +50,8 @@ export const publishDefinition = action(
     try {
       response = await wrap(
         publishProjectDefinition(definitionId, {
-          draft_id: draftId,
-          expected_revision: expectedRevision,
+          draftId,
+          expectedRevision,
         }),
       );
     } catch (error) {

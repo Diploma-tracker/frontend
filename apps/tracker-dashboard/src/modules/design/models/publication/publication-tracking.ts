@@ -3,14 +3,14 @@ import { createPollingRegistry } from '@/shared/model/polling-registry';
 import { wrap } from '@reatom/core';
 
 import type { ApiError } from '@repo/api';
+import type { ProjectDefinitionSummary } from '@repo/api/model';
 import { getProjectDefinitionStates } from '@repo/api/project-definition';
-import type { ProjectDefinitionSummary } from '@repo/api/project-definition/model';
 
 import { hasActivePublication, isPublicationStatus } from './publication-types';
 
 const fetchBatch = async (ids: string[]) => {
   const response = await wrap(
-    getProjectDefinitionStates({ definition_ids: ids }),
+    getProjectDefinitionStates({ definitionIds: ids }),
   );
 
   const shouldContinuePolling = (error: ApiError | null): boolean => {
@@ -28,7 +28,7 @@ const fetchBatch = async (ids: string[]) => {
   }
 
   return ids.map((id) => {
-    const item = response.data.items.find((item) => item.definition_id === id);
+    const item = response.data.items.find((item) => item.definitionId === id);
     const state = item?.state ?? null;
     const error = observationError(state);
 

@@ -1,9 +1,6 @@
 import type { JsonSchema } from '@jsonforms/core';
 
-import type {
-  ProjectFieldIcon,
-  ProjectRoleKind,
-} from '@repo/api/project-definition/model';
+import type { ProjectFieldIcon, ProjectRoleKind } from '@repo/api/model';
 
 export type ProjectFieldType = string;
 

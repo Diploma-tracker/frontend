@@ -3,7 +3,7 @@ import { formBuilder } from '@/modules/forms';
 import { projectDefinitionEditor } from '@/modules/project-definition';
 import { computed, wrap } from '@reatom/core';
 
-import type { ProjectDefinitionSnapshotDTO } from '@repo/api/project-definition/model';
+import type { ProjectDefinitionSnapshotDTO } from '@repo/api/model';
 
 import { bindBpmnEditor } from './bpmn';
 import {
@@ -33,7 +33,7 @@ export {
 export function loadEditors(snapshot: ProjectDefinitionSnapshotDTO): void {
   projectDefinitionEditor.load(definitionFromSnapshot(snapshot));
   loadDesignForms(formsFromSnapshot(snapshot));
-  bpmnEditor.load(snapshot.bpmn_xml);
+  bpmnEditor.load(snapshot.bpmnXml);
 }
 
 /** Only BPMN XML export requires asynchronous collection. */

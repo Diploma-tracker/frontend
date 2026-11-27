@@ -49,11 +49,6 @@ export const rejectSupervisionApplication = (
     method: 'POST',
   });
 };
-
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 export type CreateSupervisionApplicationResult = NonNullable<
   Awaited<ReturnType<typeof createSupervisionApplication>>
 >;

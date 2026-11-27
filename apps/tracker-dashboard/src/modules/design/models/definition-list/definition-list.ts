@@ -27,7 +27,7 @@ export const startDefinitionList = action(async (): Promise<void> => {
     }
 
     const data = projectDefinitionList.data();
-    const ids = data?.items.map((row) => row.definition_id) ?? [];
+    const ids = data?.items.map((row) => row.definitionId) ?? [];
     const removed = trackedIds.filter((id) => !ids.includes(id));
 
     resetPublicationRequests(removed);

@@ -1,8 +1,14 @@
 import axios from 'axios';
 
 import type { PendingOperationInitializationDTO } from '../generated/model';
-import type { FileField } from '../generated/model/file-field';
 import type { ApiResponse } from '../api';
+
+// WARNING: This unused helper still implements the legacy fileUuid placeholder
+// contract. Verify it against the target endpoint before reuse; current project
+// task uploads use FileMeta instead. This local type is not a generated API DTO.
+interface FileField {
+  fileUuid: string;
+}
 
 // ---------------------------------------------------------------------------
 // Types

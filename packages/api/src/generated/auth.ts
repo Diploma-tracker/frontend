@@ -20,9 +20,4 @@ export const login = (loginRequest: LoginRequest) => {
     data: loginRequest,
   });
 };
-
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 export type LoginResult = NonNullable<Awaited<ReturnType<typeof login>>>;

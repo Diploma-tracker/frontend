@@ -10,11 +10,11 @@ import {
 } from '@reatom/core';
 
 import type { ApiError } from '@repo/api';
+import type { ProjectDefinitionDraftDTO } from '@repo/api/model';
 import {
   getProjectDefinitionDraft,
   updateProjectDefinitionDraft,
 } from '@repo/api/project-definition';
-import type { ProjectDefinitionDraftDTO } from '@repo/api/project-definition/model';
 
 import { resetPublicationRequests } from '../publication/publication-actions';
 import {
@@ -86,7 +86,7 @@ export const stopDesignSession = action(() => {
   saveRequest.abort();
   loadRequest.error.set(undefined);
   saveRequest.error.set(undefined);
-  const definitionId = draftAtom()?.definition_id;
+  const definitionId = draftAtom()?.definitionId;
   if (definitionId) {
     resetPublicationRequests([definitionId]);
     untrackDefinitions([definitionId]);
@@ -111,8 +111,8 @@ export const designReadOnlyAtom = computed(
   () =>
     designBusyAtom() ||
     draftAtom()?.metadata.state !== 'EDITABLE' ||
-    definitionPublicationStatesAtom()[draftAtom()?.definition_id ?? '']?.state
-      ?.draft_state === 'PUBLICATION_PENDING',
+    definitionPublicationStatesAtom()[draftAtom()?.definitionId ?? '']?.state
+      ?.draftState === 'PUBLICATION_PENDING',
   'design.readOnly',
 );
 
@@ -130,16 +130,16 @@ const saveRequest = action(async (): Promise<void> => {
   if (!draft) return;
   const content = await wrap(collectEditors());
   const response = await wrap(
-    updateProjectDefinitionDraft(draft.definition_id, {
-      draft_id: draft.metadata.draft_id,
-      expected_revision: draft.metadata.revision,
+    updateProjectDefinitionDraft(draft.definitionId, {
+      draftId: draft.metadata.draftId,
+      expectedRevision: draft.metadata.revision,
       content,
     }),
   );
   if (!response.ok) throw new EditorRequestError(response.error);
   adopt(response.data);
   // Keep Save pending until observation catches up with the canonical response.
-  await wrap(refreshDefinitionStates([draft.definition_id]));
+  await wrap(refreshDefinitionStates([draft.definitionId]));
 }, 'design.saveRequest').extend(withAsync({ parseError }), withAbort('manual'));
 
 function adopt(draft: ProjectDefinitionDraftDTO): void {

@@ -14,14 +14,14 @@ export const PublicationStatusFeedback = reatomComponent(
     const draft = draftAtom();
 
     const observation =
-      definitionPublicationStatesAtom()[draft?.definition_id ?? ''];
+      definitionPublicationStatesAtom()[draft?.definitionId ?? ''];
     const publication = observation?.state?.publication;
-    const publishedVersion = publication?.published_version;
-    const lastErrorCode = publication?.last_error_code;
+    const publishedVersion = publication?.publishedVersion;
+    const lastErrorCode = publication?.lastErrorCode;
 
     const label = getStatusLabel(
       publication?.status,
-      Boolean(draft?.metadata.pending_publication_id),
+      Boolean(draft?.metadata.pendingPublicationId),
     );
 
     return (

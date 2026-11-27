@@ -5,7 +5,13 @@ export interface ApiError {
 }
 
 export type ApiResponse<T> =
-  | { ok: true; data: T; error: null }
+  | {
+      ok: true;
+      data: T;
+      error: null;
+      status?: number;
+      headers?: Record<string, string>;
+    }
   | { ok: false; data: null; error: ApiError };
 
 export interface ApiRequestConfig {
@@ -13,6 +19,7 @@ export interface ApiRequestConfig {
   data?: unknown;
   params?: Record<string, unknown>;
   headers?: Record<string, string>;
+  acceptNotModified?: boolean;
 }
 
 export interface IApiClient {

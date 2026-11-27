@@ -8,7 +8,7 @@ import {
   TextTIcon,
 } from '@phosphor-icons/react';
 
-import type { ProjectFieldIcon } from '@repo/api/project-definition/model';
+import type { ProjectFieldIcon } from '@repo/api/model';
 
 const icons: Record<ProjectFieldIcon, Icon> = {
   type: TextTIcon,

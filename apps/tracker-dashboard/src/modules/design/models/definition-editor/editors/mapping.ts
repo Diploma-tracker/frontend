@@ -7,7 +7,7 @@ import type {
 import type {
   ProjectDefinitionDraftContentInput,
   ProjectDefinitionSnapshotDTO,
-} from '@repo/api/project-definition/model';
+} from '@repo/api/model';
 
 export const definitionFromSnapshot = (
   snapshot: ProjectDefinitionSnapshotDTO,
@@ -30,14 +30,18 @@ export const formsFromSnapshot = (
       id: form.id,
       name: form.name,
       ui: form.layout,
-      fields: form.fields.map((field) => ({ ...field })),
-      validation_rules: form.validation_rules.map((rule) => {
+      fields: form.fields.map(({ fieldId, label, required }) => ({
+        field_id: fieldId,
+        label,
+        required,
+      })),
+      validation_rules: form.validationRules.map((rule) => {
         if (rule.kind !== 'one_of_required')
           throw new Error('Unsupported form validation rule');
         return {
           id: crypto.randomUUID(),
           type: rule.kind,
-          field_ids: rule.field_ids,
+          field_ids: rule.fieldIds,
         };
       }),
     }),
@@ -51,11 +55,11 @@ export const contentFromEditors = (
 ): ProjectDefinitionDraftContentInput => {
   return {
     name: definition.name,
-    bpmn_xml: xml,
+    bpmnXml: xml,
     fields: definition.fields.map((field) => ({
       id: field.id,
       label: field.label,
-      type_name: field.type,
+      typeName: field.type,
       settings: field.settings,
     })),
     roles: definition.roles,
@@ -63,13 +67,13 @@ export const contentFromEditors = (
       id: form.id,
       name: form.name,
       fields: form.fields.map(({ field_id, label, required }) => ({
-        field_id,
+        fieldId: field_id,
         label,
         required,
       })),
-      validation_rules: form.validation_rules.map((rule) => ({
+      validationRules: form.validation_rules.map((rule) => ({
         kind: rule.type,
-        field_ids: rule.field_ids,
+        fieldIds: rule.field_ids,
       })),
       layout: form.ui,
     })),

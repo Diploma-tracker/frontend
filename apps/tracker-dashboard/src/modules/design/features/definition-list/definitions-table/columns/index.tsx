@@ -2,7 +2,7 @@ import { T } from '@/shared/utils/i18n';
 import { Link } from '@tanstack/react-router';
 import type { ColumnDef } from '@tanstack/react-table';
 
-import type { ProjectDefinitionSummary } from '@repo/api/project-definition/model';
+import type { ProjectDefinitionSummary } from '@repo/api/model';
 
 import { ActionColumn } from './action-column';
 import { DefinitionStatus, UpdatedAt } from './definition-cells';
@@ -15,7 +15,7 @@ export const definitionColumns: ColumnDef<ProjectDefinitionSummary>[] = [
       <Link
         className="font-medium underline-offset-4 hover:underline"
         to="/design/$definitionId"
-        params={{ definitionId: row.original.definition_id }}
+        params={{ definitionId: row.original.definitionId }}
       >
         {row.original.name || <T k="definitionList.untitled" />}
       </Link>
@@ -25,7 +25,7 @@ export const definitionColumns: ColumnDef<ProjectDefinitionSummary>[] = [
     id: 'version',
     header: () => <T k="definitionList.version" />,
     cell: ({ row }) =>
-      row.original.current_version ?? <T k="definitionList.unpublished" />,
+      row.original.currentVersion ?? <T k="definitionList.unpublished" />,
   },
   {
     id: 'status',
@@ -35,7 +35,7 @@ export const definitionColumns: ColumnDef<ProjectDefinitionSummary>[] = [
   {
     id: 'updated',
     header: () => <T k="definitionList.updated" />,
-    cell: ({ row }) => <UpdatedAt value={row.original.updated_at} />,
+    cell: ({ row }) => <UpdatedAt value={row.original.updatedAt} />,
   },
   ActionColumn,
 ];

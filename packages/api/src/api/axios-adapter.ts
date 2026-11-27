@@ -1,9 +1,7 @@
 import type { AxiosInstance } from 'axios';
-import _ from 'lodash';
 import axios from 'axios';
 
 import type { BackendErrorResponse } from '../types/error';
-import { mapKeys } from '../utils/map-keys';
 
 import type {
   ApiError,
@@ -14,28 +12,18 @@ import type {
 
 export interface AxiosAdapterConfig {
   baseURL?: string;
-  mapKeys?: {
-    from: (name: string) => string;
-    to: (name: string) => string;
-  };
 }
-
-const DEFAULT_CONFIG: AxiosAdapterConfig = {};
 
 export class AxiosAdapter implements IApiClient {
   private client: AxiosInstance;
-  private config?: AxiosAdapterConfig;
 
   constructor(config?: AxiosAdapterConfig) {
-    this.config = { ...DEFAULT_CONFIG, ...config };
     this.client = axios.create();
 
-    const baseURL = this.config.baseURL;
+    const baseURL = config?.baseURL;
     if (baseURL) {
       this.setBaseURL(baseURL);
     }
-
-    this.setupInterceptors();
   }
 
   setBaseURL(baseURL: string): void {
@@ -61,9 +49,23 @@ export class AxiosAdapter implements IApiClient {
         data: config.data,
         params: config.params,
         headers: config.headers,
+        validateStatus: (status) =>
+          (status >= 200 && status < 300) ||
+          (config.acceptNotModified === true && status === 304),
       });
 
-      return { ok: true, data: response.data, error: null };
+      return {
+        ok: true,
+        data: response.data,
+        error: null,
+        status: response.status,
+        headers: Object.fromEntries(
+          Object.entries(response.headers).map(([key, value]) => [
+            key,
+            String(value),
+          ]),
+        ),
+      };
     } catch (e) {
       return { ok: false, data: null, error: this.handleError(e) };
     }
@@ -85,38 +87,5 @@ export class AxiosAdapter implements IApiClient {
       status: 0,
       extra: {},
     };
-  }
-
-  private setupInterceptors() {
-    this.setupKeyMappingInterceptors();
-  }
-
-  private setupKeyMappingInterceptors() {
-    const mapKeysConfig = this.config?.mapKeys;
-    if (mapKeysConfig) {
-      const remapKeysTo = (obj: Record<string, unknown>) =>
-        mapKeys(obj, (key) => mapKeysConfig.to(key));
-      const remapKeysFrom = (obj: Record<string, unknown>) =>
-        mapKeys(obj, (key) => mapKeysConfig.from(key));
-
-      // Request interceptor: map keys
-      this.client.interceptors.request.use((config) => {
-        if (config.data !== undefined && config.data !== null) {
-          config.data = remapKeysTo(config.data);
-        }
-        if (config.params !== undefined && config.params !== null) {
-          config.params = remapKeysTo(config.params);
-        }
-        return config;
-      });
-
-      // Response interceptor: map keys
-      this.client.interceptors.response.use((response) => {
-        if (response.data !== undefined && response.data !== null) {
-          response.data = remapKeysFrom(response.data);
-        }
-        return response;
-      });
-    }
   }
 }

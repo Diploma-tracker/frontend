@@ -1,7 +1,7 @@
 # `@repo/api`
 
-Framework-independent HTTP client, generated OpenAPI endpoints and models, and
-handwritten SDK workflows for Diploma Tracker.
+Framework-independent HTTP client and generated OpenAPI endpoints and models for
+Diploma Tracker.
 
 ## Documentation
 

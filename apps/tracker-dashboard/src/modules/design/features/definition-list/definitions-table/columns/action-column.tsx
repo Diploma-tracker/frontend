@@ -6,7 +6,7 @@ import { wrap } from '@reatom/core';
 import { reatomComponent } from '@reatom/react';
 import type { ColumnDef } from '@tanstack/react-table';
 
-import type { ProjectDefinitionSummary } from '@repo/api/project-definition/model';
+import type { ProjectDefinitionSummary } from '@repo/api/model';
 
 import {
   cancelDefinitionRow,
@@ -39,7 +39,7 @@ const definitionActions: Action<ProjectDefinitionSummary>[] = [
     label: <T k="definitionList.open" />,
     link: (item) => ({
       to: '/design/$definitionId',
-      params: { definitionId: item.definition_id },
+      params: { definitionId: item.definitionId },
     }),
   },
   {
@@ -56,31 +56,30 @@ const definitionActions: Action<ProjectDefinitionSummary>[] = [
     key: 'publish',
     label: <T k="definitionList.publish" />,
     isActive: (item) =>
-      !publicationRequestPending() && item.draft_state === 'EDITABLE',
-    action: (item) => wrap(publishDefinitionRow(item.definition_id)),
+      !publicationRequestPending() && item.draftState === 'EDITABLE',
+    action: (item) => wrap(publishDefinitionRow(item.definitionId)),
     notifications: publicationNotifications,
   },
   {
     key: 'retry',
     label: <T k="definitionList.retryPublish" />,
     isActive: (item) =>
-      !publicationRequestPending() && item.editing_status === 'FAILED',
-    action: (item) => wrap(publishDefinitionRow(item.definition_id)),
+      !publicationRequestPending() && item.editingStatus === 'FAILED',
+    action: (item) => wrap(publishDefinitionRow(item.definitionId)),
     notifications: publicationNotifications,
   },
   {
     key: 'cancel',
     label: <T k="definitionList.cancelToEdit" />,
     isActive: (item) =>
-      !publicationRequestPending() &&
-      item.draft_state === 'PUBLICATION_PENDING',
+      !publicationRequestPending() && item.draftState === 'PUBLICATION_PENDING',
     action: async (item) => {
-      if (!item.pending_publication_id) {
+      if (!item.pendingPublicationId) {
         return;
       }
 
       await wrap(
-        cancelDefinitionRow(item.definition_id, item.pending_publication_id),
+        cancelDefinitionRow(item.definitionId, item.pendingPublicationId),
       );
     },
     modal: {
